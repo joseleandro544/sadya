@@ -1,10 +1,10 @@
 import React from 'react';
-import campesinoImg from '../assets/familia/15-Campesino.JPG';
-import tenderoImg from '../assets/familia/13-Tendero.JPG';
-import domiciliarioImg from '../assets/familia/14-Domiciliario.JPG';
-import transportadorImg from '../assets/familia/16-Transportador.JPG';
-import clienteImg from '../assets/familia/17-Cliente.JPG';
-import fundacionImg from '../assets/familia/18-Fundacion.JPG';
+import campesinoImg from '../assets/familia/15-Campesino.webp';
+import tenderoImg from '../assets/familia/13-Tendero.webp';
+import domiciliarioImg from '../assets/familia/14-Domiciliario.webp';
+import transportadorImg from '../assets/familia/16-Transportador.webp';
+import clienteImg from '../assets/familia/17-Cliente.webp';
+import fundacionImg from '../assets/familia/18-Fundacion.webp';
 
 const FAMILY_ROLES = [
   {

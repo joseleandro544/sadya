@@ -1,4 +1,5 @@
 import { apiFetch } from '../api';
+import { uploadImage } from '../lib/images';
 import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, ShoppingBag, PlusCircle, CheckCircle, ShieldAlert, 
@@ -25,6 +26,22 @@ export default function SellerProductsPage({ user, onBack }) {
   const [cantidadDisponible, setCantidadDisponible] = useState('');
   const [fechaVencimiento, setFechaVencimiento] = useState('');
   const [imagenUrl, setImagenUrl] = useState('');
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
+
+  // Foto tomada con el celular: se reduce a WebP, se sube al banco de imágenes y queda la URL
+  const handlePhotoFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setSubiendoFoto(true);
+    try {
+      setImagenUrl(await uploadImage(file, 'productos'));
+    } catch (err) {
+      console.error('Error subiendo la foto del producto:', err);
+    } finally {
+      setSubiendoFoto(false);
+    }
+  };
 
   // Validations states
   const [validationErrors, setValidationErrors] = useState({});
@@ -684,6 +701,12 @@ export default function SellerProductsPage({ user, onBack }) {
                     className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3 px-4 text-sm text-slate-800 placeholder-slate-400 outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100/50 transition-all"
                   />
 
+                  <label className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-2xl border border-blue-600 px-4 py-2.5 text-xs font-bold text-blue-600 hover:bg-blue-50">
+                    <ImageIcon className="h-4 w-4" />
+                    {subiendoFoto ? 'Subiendo foto…' : 'Tomar o subir foto'}
+                    <input type="file" accept="image/*" capture="environment" onChange={handlePhotoFile} disabled={subiendoFoto} className="sr-only" />
+                  </label>
+
                   {/* Sugerencias Rápidas de Fotos según Categoría */}
                   {PRESET_IMAGES[categoria] && PRESET_IMAGES[categoria].length > 0 && (
                     <div className="mt-1">
@@ -725,7 +748,7 @@ export default function SellerProductsPage({ user, onBack }) {
                         <span className="text-[10px] font-black text-emerald-600 uppercase flex items-center gap-1">
                           <CheckCircle className="h-3 w-3" /> Foto vinculada correctamente
                         </span>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">{imagenUrl}</p>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">{imagenUrl.startsWith('data:') ? 'Foto subida desde tu equipo' : imagenUrl}</p>
                       </div>
                       <button
                         type="button"

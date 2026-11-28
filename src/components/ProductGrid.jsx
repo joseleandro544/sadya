@@ -139,7 +139,7 @@ export default function ProductGrid({
   return (
     <section 
       id="productos" 
-      className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 bg-slate-50/50 border-t border-b border-slate-100 transition-all duration-300 ${
+      className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 transition-all duration-300 ${
         isCategorySelected ? 'py-6' : 'py-12'
       }`}
     >
@@ -147,11 +147,11 @@ export default function ProductGrid({
       {/* Title */}
       <div className={`flex flex-col md:flex-row md:items-end justify-between gap-4 ${isCategorySelected ? 'mb-5' : 'mb-8'}`}>
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Alimentos cerca de ti, al mejor precio
+          <h2 className="font-display text-2xl font-bold tracking-tight text-cielo-noche sm:text-3xl">
+            Vencen pronto: rescátalos con descuento
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Ordenado de forma inteligente para evitar el desperdicio y ahorrar dinero.
+            Primero lo que vence antes y lo que está más cerca de ti.
           </p>
         </div>
 

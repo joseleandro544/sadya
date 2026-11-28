@@ -44,7 +44,7 @@ export default function ProductCard({ product, onAddToCart, compact = false, onO
     } else if (text.includes('3 días') || text.includes('4 días') || text.includes('3 o 4 días') || text.includes('3 dias') || text.includes('4 dias') || text.includes('3 o 4 dias') || text.includes('próximo')) {
       return 'bg-amber-50 text-amber-700 border border-amber-100';
     } else {
-      return 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+      return 'bg-celeste text-cielo-noche border border-blue-200';
     }
   };
 
@@ -105,7 +105,7 @@ export default function ProductCard({ product, onAddToCart, compact = false, onO
               </span>
             </div>
             {/* Discount Badge */}
-            <span className={`rounded-lg bg-orange-100 font-extrabold text-orange-700 ${compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'}`}>
+            <span className={`rounded-lg bg-sol font-extrabold text-sol-tinta ${compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'}`}>
               -{discount}%
             </span>
           </div>
@@ -116,7 +116,7 @@ export default function ProductCard({ product, onAddToCart, compact = false, onO
             disabled={isAdded || isExpired}
             className={`w-full flex items-center justify-center gap-2 rounded-2xl text-xs font-black tracking-wider uppercase transition-all duration-300 ${compact ? 'mt-2.5 py-2 px-3 text-[10px]' : 'mt-4 py-3 px-4'} ${
               isAdded
-                ? 'bg-green-600 text-white shadow-md shadow-green-100 scale-95'
+                ? 'bg-cielo-noche text-white shadow-md shadow-blue-100 scale-95'
                 : isExpired
                   ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                   : 'bg-blue-600 text-white shadow-md shadow-blue-100 hover:bg-blue-700 hover:shadow-blue-200 active:scale-95'
