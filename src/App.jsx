@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { clearSession } from './api';
 import Navbar from './components/Navbar';
 import RegisterPage from './components/RegisterPage';
@@ -27,6 +28,29 @@ const getLocationCoords = (locationStr) => {
   if (loc.includes('Calle 100')) return { lat: 4.687, lng: -74.043 };
   if (loc.includes('Chía')) return { lat: 4.862, lng: -74.053 };
   return { lat: 4.632, lng: -74.068 }; // Default
+};
+
+// Cada pantalla tiene su propia dirección: se puede compartir, indexar y usar el botón Atrás
+const PAGE_PATHS = {
+  home: '/',
+  register: '/registro',
+  'register-farmer': '/registro/campesino',
+  'register-store': '/registro/tienda',
+  'register-foundation': '/registro/fundacion',
+  'register-deliverer': '/registro/domiciliario',
+  login: '/entrar',
+  'recover-password': '/recuperar-clave',
+  'seller-products': '/mis-productos',
+  profile: '/mi-perfil',
+};
+
+// Pantallas que exigen sesión iniciada
+const PRIVATE_PAGES = ['seller-products', 'profile'];
+
+const pageFromPath = (pathname) => {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const entry = Object.entries(PAGE_PATHS).find(([, path]) => path === clean);
+  return entry ? entry[0] : 'home';
 };
 
 function App() {
@@ -59,9 +83,25 @@ function App() {
     return savedLoc || '📍 Ingresa tu dirección';
   });
 
-  const [currentPage, setCurrentPage] = useState('home'); // 'home' or 'register'
+  const location = useLocation();
+  const navigate = useNavigate();
+  const currentPage = pageFromPath(location.pathname);
+  const setCurrentPage = useCallback((page) => {
+    navigate(PAGE_PATHS[page] || '/');
+    window.scrollTo(0, 0);
+  }, [navigate]);
   const [toast, setToast] = useState(null);
   const [selectedProductForModal, setSelectedProductForModal] = useState(null);
+
+  // Direcciones desconocidas vuelven a la portada; las privadas piden iniciar sesión
+  useEffect(() => {
+    const known = Object.values(PAGE_PATHS).includes(location.pathname.replace(/(.)\/+$/, '$1'));
+    if (!known) {
+      navigate('/', { replace: true });
+    } else if (PRIVATE_PAGES.includes(currentPage) && !user) {
+      navigate(PAGE_PATHS.login, { replace: true });
+    }
+  }, [location.pathname, currentPage, user, navigate]);
 
   // Sync user location automatically on login/registration change
   useEffect(() => {
@@ -477,8 +517,8 @@ function App() {
               <p className="text-xs text-slate-500 mb-2">
                 ¿Tienes una tienda y quieres unirte al cambio? Escríbenos.
               </p>
-              <a href="mailto:soporte@sadya.org" className="text-xs font-bold text-blue-600 hover:underline">
-                soporte@sadya.org
+              <a href="mailto:contacto@sadya.co" className="text-xs font-bold text-blue-600 hover:underline">
+                contacto@sadya.co
               </a>
             </div>
           </div>
@@ -488,7 +528,7 @@ function App() {
                 TODOS LOS DERECHOS RESERVADOS
               </span>
               <span className="text-xs font-medium text-sky-400/85">
-                Fundación SADYA.com NIT 1463718-8. Calle 85 #45-49 Piso 3, Bogotá, Colombia
+                Fundación SADYA (en constitución) · Bogotá, Colombia
               </span>
               <span className="text-[10px] text-slate-400 mt-1">
                 © {new Date().getFullYear()} SADYA Marketplace · Emojis por Microsoft Fluent Emoji Gallery.
