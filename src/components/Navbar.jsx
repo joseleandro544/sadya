@@ -32,7 +32,8 @@ export default function Navbar({
   onSelectCategory,
   onLogout,
   onOpenSellerProducts,
-  onOpenProfile
+  onOpenProfile,
+  onOpenMyHome
 }) {
   const [isCategoriesAccordionOpen, setIsCategoriesAccordionOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -348,6 +349,15 @@ export default function Navbar({
                     <button 
                       onClick={() => {
                         setIsUserDropdownOpen(false);
+                        if (onOpenMyHome) onOpenMyHome();
+                      }}
+                      className="w-full text-left rounded-xl px-3 py-2 text-xs font-bold text-blue-600 hover:bg-blue-50/70 transition-all duration-200 cursor-pointer"
+                    >
+                      Mi inicio
+                    </button>
+                    <button 
+                      onClick={() => {
+                        setIsUserDropdownOpen(false);
                         if (onOpenProfile) onOpenProfile();
                       }}
                       className="w-full text-left rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50/70 hover:text-blue-600 transition-all duration-200 cursor-pointer"
@@ -576,6 +586,19 @@ export default function Navbar({
                   <Home className="h-5 w-5 text-slate-400" />
                   <span>Inicio</span>
                 </button>
+
+                {user && (
+                  <button 
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      if (onOpenMyHome) onOpenMyHome();
+                    }}
+                    className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-50 transition-all duration-200 cursor-pointer"
+                  >
+                    <User className="h-5 w-5 text-blue-600" />
+                    <span>Mi inicio</span>
+                  </button>
+                )}
 
                 {isSeller && (
                   <button 

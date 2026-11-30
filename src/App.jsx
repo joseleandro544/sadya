@@ -19,6 +19,7 @@ import SellerProductsPage from './components/SellerProductsPage';
 import UserProfilePage from './components/UserProfilePage';
 import RecoverPasswordPage from './components/RecoverPasswordPage';
 import ProductDetailModal from './components/ProductDetailModal';
+import RoleDashboard from './components/dashboard/RoleDashboard';
 import { X, Trash2, ShieldAlert, CheckCircle } from 'lucide-react';
 
 const getLocationCoords = (locationStr) => {
@@ -43,10 +44,11 @@ const PAGE_PATHS = {
   'recover-password': '/recuperar-clave',
   'seller-products': '/mis-productos',
   profile: '/mi-perfil',
+  'my-home': '/mi-inicio',
 };
 
 // Pantallas que exigen sesión iniciada
-const PRIVATE_PAGES = ['seller-products', 'profile'];
+const PRIVATE_PAGES = ['seller-products', 'profile', 'my-home'];
 
 const pageFromPath = (pathname) => {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -165,7 +167,7 @@ function App() {
       localStorage.setItem('sadya_location', formatted);
     }
     showToast(message);
-    setCurrentPage('home');
+    setCurrentPage('my-home');
   };
 
   const handleUpdateQuantity = (productId, amount) => {
@@ -319,7 +321,7 @@ function App() {
               localStorage.setItem('sadya_location', formatted);
             }
             showToast(message);
-            setCurrentPage('home');
+            setCurrentPage('my-home');
           }}
         />
         {/* Toast Notification */}
@@ -399,7 +401,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-bruma text-tinta flex flex-col font-sans">
-      <HoraSadyaBar onSeeNow={scrollToProducts} />
+      {currentPage !== 'my-home' && <HoraSadyaBar onSeeNow={scrollToProducts} />}
       {/* 1. Header / Navbar */}
       <Navbar 
         user={user}
@@ -417,6 +419,7 @@ function App() {
         onOpenFoundationRegister={() => setCurrentPage('register-foundation')}
         onOpenSellerProducts={() => setCurrentPage('seller-products')}
         onOpenProfile={() => setCurrentPage('profile')}
+        onOpenMyHome={() => setCurrentPage('my-home')}
         onGoToHome={() => {
           setCurrentPage('home');
           setSelectedCategory('all');
@@ -441,6 +444,22 @@ function App() {
         }}
       />
 
+      {currentPage === 'my-home' && user ? (
+        <main className="flex-grow">
+          <RoleDashboard
+            user={user}
+            onNavigate={(go) => {
+              if (go === 'promos') {
+                setCurrentPage('home');
+                setTimeout(scrollToProducts, 150);
+              } else {
+                setCurrentPage(go);
+              }
+            }}
+            onSoon={(what) => showToast(`${what}: disponible muy pronto`)}
+          />
+        </main>
+      ) : (
       <main className="flex-grow">
         {/* 2. Portada de cielo, beneficios y tres puertas de entrada */}
         <SkyHero
@@ -498,6 +517,7 @@ function App() {
           onFarmer={() => setCurrentPage('register-farmer')}
         />
       </main>
+      )}
 
       <SkyFooter />
 
