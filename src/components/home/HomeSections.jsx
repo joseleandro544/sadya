@@ -17,24 +17,9 @@ export function HoraSadyaBar({ onSeeNow }) {
   );
 }
 
-function Clouds() {
-  return (
-    <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice">
-      <g fill="#ffffff" opacity="0.16">
-        <ellipse cx="180" cy="110" rx="140" ry="38" />
-        <ellipse cx="260" cy="90" rx="90" ry="42" />
-        <ellipse cx="1040" cy="80" rx="170" ry="40" />
-        <ellipse cx="1120" cy="60" rx="90" ry="40" />
-        <ellipse cx="640" cy="520" rx="420" ry="60" />
-      </g>
-    </svg>
-  );
-}
-
 export function SkyHero({ onSeePromos, onHowItWorks }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-cielo via-cielo-claro to-celeste">
-      <Clouds />
       <div className="relative mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-4 pt-14 pb-20 sm:px-6 lg:px-8 lg:pt-16">
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-5 text-white">
           <span className="self-start rounded-full border border-white/40 bg-white/20 px-3.5 py-1.5 text-sm font-semibold">
@@ -210,10 +195,10 @@ export function SellInvite({ onStore, onFarmer }) {
         <img src={tenderoImg} alt="Tendero en su negocio" loading="lazy" className="h-56 min-w-0 flex-[0_1_320px] rounded-[20px] object-cover" />
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
           <h2 className="font-display text-[28px] font-bold leading-tight text-cielo-noche">
-            ¿Tienes una tienda o una finca? Recupera lo que se te iba a perder.
+            ¿Tienes una tienda o una finca? Recupera los alimentos o productos que se pueden perder.
           </h2>
           <p className="text-base leading-relaxed text-tinta">
-            Publica con una foto. SADYA cobra un 4% solo cuando vendes: si vendes $10.000, recibes $9.600. Con esa comisión se sostiene la plataforma y, más adelante, el transporte de donaciones.
+            Publica en SADYA tus productos o alimentos próximos a vencer: te ayudamos a promocionarlos y a evitar su pérdida. Además, con cada venta ayudas a que una familia asegure su alimentación.
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={onStore} className="cursor-pointer rounded-full bg-cielo px-6 py-3.5 font-semibold text-white hover:bg-cielo-noche">
