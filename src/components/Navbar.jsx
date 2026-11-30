@@ -393,7 +393,7 @@ export default function Navbar({
                 <div className="relative">
                   <button 
                     onClick={() => setIsRegisterDropdownOpen(!isRegisterDropdownOpen)}
-                    className="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-md shadow-emerald-100/50 transition-all duration-200 active:scale-95 cursor-pointer"
+                    className="bg-cielo hover:bg-cielo-noche text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow-md shadow-blue-100/50 transition-all duration-200 active:scale-95 cursor-pointer"
                   >
                     Registrar
                   </button>

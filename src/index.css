@@ -1,18 +1,43 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 @theme {
-  --color-sadya-blue-light: #eff6ff;
-  --color-sadya-blue: #2563eb;
-  --color-sadya-blue-dark: #1d4ed8;
-  --color-sadya-blue-vibrant: #2563eb;
-  --color-sadya-orange: #ea580c;
-  --color-sadya-green: #16a34a;
-  --color-sadya-purple: #7c3aed;
-  --color-sadya-yellow: #facc15;
+  /* Paleta cielo SADYA (aprobada por LEO el 28 nov 2026). Sin verde. */
+  --color-cielo-noche: #0E3F7A;
+  --color-cielo: #1B5FAA;
+  --color-cielo-claro: #3D8FD6;
+  --color-celeste: #E3F1FC;
+  --color-bruma: #F5F9FD;
+  --color-borde: #DCE4EE;
+  --color-tinta: #2B3A4A;
+  --color-tinta-suave: #5B6B7C;
+  --color-sol: #F6B73C;
+  --color-sol-tinta: #3A2A00;
+
+  /* El azul de Tailwind se reemplaza por los tonos de cielo: todas las pantallas siguen la paleta */
+  --color-blue-50: #F0F7FE;
+  --color-blue-100: #E3F1FC;
+  --color-blue-200: #C4DFF6;
+  --color-blue-300: #93C2EC;
+  --color-blue-400: #5FA3E0;
+  --color-blue-500: #3D8FD6;
+  --color-blue-600: #1B5FAA;
+  --color-blue-700: #154E8E;
+  --color-blue-800: #0E3F7A;
+  --color-blue-900: #0A2F5C;
+
+  --color-sadya-blue-light: #E3F1FC;
+  --color-sadya-blue: #1B5FAA;
+  --color-sadya-blue-dark: #0E3F7A;
+  --color-sadya-blue-vibrant: #1B5FAA;
+  --color-sadya-orange: #F6B73C;
+  --color-sadya-green: #1B5FAA;
+  --color-sadya-purple: #0E3F7A;
+  --color-sadya-yellow: #F6B73C;
   --color-sadya-red: #dc2626;
 
-  --font-sans: 'Outfit', 'Inter', 'system-ui', 'sans-serif';
+  --font-display: 'Outfit', 'system-ui', sans-serif;
+  --font-sans: 'Inter', 'Outfit', 'system-ui', 'sans-serif';
   --shadow-clean: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --shadow-premium: 0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.03);
 }
@@ -43,7 +68,7 @@
 }
 
 body {
-  @apply bg-[#f8fafc] text-slate-800 antialiased font-sans;
+  @apply bg-bruma text-tinta antialiased font-sans;
 }
 
 @keyframes fadeIn {

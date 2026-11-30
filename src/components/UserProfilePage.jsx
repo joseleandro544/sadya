@@ -1,4 +1,5 @@
 import { apiFetch } from '../api';
+import { uploadImage } from '../lib/images';
 import React, { useState, useEffect } from 'react';
 import { 
   ArrowLeft, User, Mail, Phone, MapPin, Lock, Info, Save, 
@@ -108,17 +109,15 @@ export default function UserProfilePage({ user, onBack, onProfileUpdate }) {
     }
   };
 
-  const handleAvatarUpload = (e) => {
+  const handleAvatarUpload = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfileData(prev => ({
-          ...prev,
-          foto_perfil: reader.result
-        }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      // La foto se reduce a WebP y se guarda en el banco de imágenes; aquí solo queda su URL
+      const url = await uploadImage(file, 'perfiles', { maxSize: 400 });
+      setProfileData(prev => ({ ...prev, foto_perfil: url }));
+    } catch (err) {
+      console.error('Error subiendo la foto de perfil:', err);
     }
   };
 
