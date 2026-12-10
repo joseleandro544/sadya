@@ -11,6 +11,7 @@ import domiciliarioImg from '../../assets/familia/14-Domiciliario.webp';
 import transportadorImg from '../../assets/familia/16-Transportador.webp';
 import clienteImg from '../../assets/familia/17-Cliente.webp';
 import fundacionImg from '../../assets/familia/18-Fundacion.webp';
+import SellerHome from '../seller/SellerHome';
 
 // Normaliza los nombres de rol que vienen de la base de datos
 const roleKey = (rol) => {
@@ -343,6 +344,9 @@ const BENEFITS = {
 
 export default function RoleDashboard({ user, onNavigate, onSoon }) {
   const key = roleKey(user?.rol);
+  if (key === 'campesino' || key === 'tienda') {
+    return <SellerHome user={user} kind={key} onNavigate={onNavigate} />;
+  }
   const role = ROLES[key];
   const RoleIcon = role.icon;
   const PanelIcon = role.panel.icon;

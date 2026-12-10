@@ -20,6 +20,7 @@ import UserProfilePage from './components/UserProfilePage';
 import RecoverPasswordPage from './components/RecoverPasswordPage';
 import ProductDetailModal from './components/ProductDetailModal';
 import RoleDashboard from './components/dashboard/RoleDashboard';
+import QuickPublish from './components/seller/QuickPublish';
 import { X, Trash2, ShieldAlert, CheckCircle } from 'lucide-react';
 
 const getLocationCoords = (locationStr) => {
@@ -45,10 +46,11 @@ const PAGE_PATHS = {
   'seller-products': '/mis-productos',
   profile: '/mi-perfil',
   'my-home': '/mi-inicio',
+  'quick-publish': '/publicar',
 };
 
 // Pantallas que exigen sesión iniciada
-const PRIVATE_PAGES = ['seller-products', 'profile', 'my-home'];
+const PRIVATE_PAGES = ['seller-products', 'profile', 'my-home', 'quick-publish'];
 
 const pageFromPath = (pathname) => {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -350,6 +352,26 @@ function App() {
           </div>
         )}
       </div>
+    );
+  }
+
+  if (currentPage === 'quick-publish' && user) {
+    const sellerKind = /^(campesino|productor)/i.test(user.rol || '') ? 'campesino' : 'tienda';
+    return (
+      <>
+        <QuickPublish
+          user={user}
+          kind={sellerKind}
+          onBack={() => setCurrentPage('my-home')}
+          onDone={(msg) => { showToast(msg); setCurrentPage('my-home'); }}
+        />
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl animate-slide-in">
+            <CheckCircle className="h-5 w-5 text-white shrink-0" />
+            <span className="text-xs font-bold tracking-tight">{toast}</span>
+          </div>
+        )}
+      </>
     );
   }
 
