@@ -19,6 +19,8 @@ import SellerProductsPage from './components/SellerProductsPage';
 import UserProfilePage from './components/UserProfilePage';
 import RecoverPasswordPage from './components/RecoverPasswordPage';
 import ProductDetailModal from './components/ProductDetailModal';
+import RoleDashboard from './components/dashboard/RoleDashboard';
+import QuickPublish from './components/seller/QuickPublish';
 import { X, Trash2, ShieldAlert, CheckCircle } from 'lucide-react';
 
 const getLocationCoords = (locationStr) => {
@@ -43,10 +45,12 @@ const PAGE_PATHS = {
   'recover-password': '/recuperar-clave',
   'seller-products': '/mis-productos',
   profile: '/mi-perfil',
+  'my-home': '/mi-inicio',
+  'quick-publish': '/publicar',
 };
 
 // Pantallas que exigen sesión iniciada
-const PRIVATE_PAGES = ['seller-products', 'profile'];
+const PRIVATE_PAGES = ['seller-products', 'profile', 'my-home', 'quick-publish'];
 
 const pageFromPath = (pathname) => {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -165,7 +169,7 @@ function App() {
       localStorage.setItem('sadya_location', formatted);
     }
     showToast(message);
-    setCurrentPage('home');
+    setCurrentPage('my-home');
   };
 
   const handleUpdateQuantity = (productId, amount) => {
@@ -319,7 +323,7 @@ function App() {
               localStorage.setItem('sadya_location', formatted);
             }
             showToast(message);
-            setCurrentPage('home');
+            setCurrentPage('my-home');
           }}
         />
         {/* Toast Notification */}
@@ -348,6 +352,26 @@ function App() {
           </div>
         )}
       </div>
+    );
+  }
+
+  if (currentPage === 'quick-publish' && user) {
+    const sellerKind = /^(campesino|productor)/i.test(user.rol || '') ? 'campesino' : 'tienda';
+    return (
+      <>
+        <QuickPublish
+          user={user}
+          kind={sellerKind}
+          onBack={() => setCurrentPage('my-home')}
+          onDone={(msg) => { showToast(msg); setCurrentPage('my-home'); }}
+        />
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl animate-slide-in">
+            <CheckCircle className="h-5 w-5 text-white shrink-0" />
+            <span className="text-xs font-bold tracking-tight">{toast}</span>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -399,7 +423,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-bruma text-tinta flex flex-col font-sans">
-      <HoraSadyaBar onSeeNow={scrollToProducts} />
+      {currentPage !== 'my-home' && <HoraSadyaBar onSeeNow={scrollToProducts} />}
       {/* 1. Header / Navbar */}
       <Navbar 
         user={user}
@@ -417,6 +441,7 @@ function App() {
         onOpenFoundationRegister={() => setCurrentPage('register-foundation')}
         onOpenSellerProducts={() => setCurrentPage('seller-products')}
         onOpenProfile={() => setCurrentPage('profile')}
+        onOpenMyHome={() => setCurrentPage('my-home')}
         onGoToHome={() => {
           setCurrentPage('home');
           setSelectedCategory('all');
@@ -441,6 +466,22 @@ function App() {
         }}
       />
 
+      {currentPage === 'my-home' && user ? (
+        <main className="flex-grow">
+          <RoleDashboard
+            user={user}
+            onNavigate={(go) => {
+              if (go === 'promos') {
+                setCurrentPage('home');
+                setTimeout(scrollToProducts, 150);
+              } else {
+                setCurrentPage(go);
+              }
+            }}
+            onSoon={(what) => showToast(`${what}: disponible muy pronto`)}
+          />
+        </main>
+      ) : (
       <main className="flex-grow">
         {/* 2. Portada de cielo, beneficios y tres puertas de entrada */}
         <SkyHero
@@ -498,6 +539,7 @@ function App() {
           onFarmer={() => setCurrentPage('register-farmer')}
         />
       </main>
+      )}
 
       <SkyFooter />
 
