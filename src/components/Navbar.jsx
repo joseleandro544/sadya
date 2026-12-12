@@ -139,7 +139,7 @@ export default function Navbar({
               </button>
 
               {/* Logo */}
-              <div className="flex items-center gap-1 cursor-pointer">
+              <div className="flex items-center gap-1 cursor-pointer" onClick={() => (user ? onOpenMyHome?.() : onGoToHome?.())}>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-lg shadow-md shadow-blue-200">
                   S
                 </div>
@@ -184,12 +184,20 @@ export default function Navbar({
             {isSeller && (
               <div className="hidden lg:flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/80">
                 <button
-                  onClick={onGoToHome}
+                  onClick={onOpenMyHome}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shadow-none hover:shadow-xs"
-                  title="Ir a la pantalla de inicio"
+                  title="Mi inicio: alertas, ventas y precios"
                 >
                   <Home className="h-3.5 w-3.5 text-slate-500" />
-                  <span>Inicio</span>
+                  <span>Mi inicio</span>
+                </button>
+                <button
+                  onClick={onGoToHome}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shadow-none hover:shadow-xs"
+                  title="Ver el mercado de ventas"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-slate-500" />
+                  <span>Mercado</span>
                 </button>
                 <button
                   onClick={onOpenPublish}
@@ -585,7 +593,7 @@ export default function Navbar({
                   className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all duration-200 cursor-pointer"
                 >
                   <Home className="h-5 w-5 text-slate-400" />
-                  <span>Inicio</span>
+                  <span>{user ? 'Mercado' : 'Inicio'}</span>
                 </button>
 
                 {user && (
