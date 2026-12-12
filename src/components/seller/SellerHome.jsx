@@ -3,7 +3,7 @@
 // Datos de ejemplo hasta conectar pedidos reales y SIPSA-DANE.
 import { useState } from 'react';
 import {
-  Sprout, Store, Plus, Package, AlertTriangle, Bell, Percent, BarChart3, TrendingUp,
+  Plus, Package, AlertTriangle, Bell, Percent, BarChart3, TrendingUp,
   MessageCircle, Mail, Smartphone, Check, Info, Landmark,
 } from 'lucide-react';
 import campesinoImg from '../../assets/familia/15-Campesino.webp';
@@ -12,12 +12,12 @@ import { DEMO, suggestDiscount, expiryLevel, money, roundPrice, findRef, qtyText
 
 const COPY = {
   campesino: {
-    label: 'Campesino', icon: Sprout, img: campesinoImg,
+    label: 'Campesino', img: campesinoImg,
     title: 'Tu cosecha, vendida a tiempo',
-    sub: 'Mira qué se te puede perder, ponlo en promoción con un toque y revisa cuánto vendiste.',
+    sub: 'Publica tus productos con solo 3 toques y genera ganancias.',
   },
   tienda: {
-    label: 'Tienda', icon: Store, img: tenderoImg,
+    label: 'Tienda', img: tenderoImg,
     title: 'Lo que vence pronto, vendido hoy',
     sub: 'Te avisamos antes de que algo se venza, te sugerimos el descuento y ves tus ventas al día.',
   },
@@ -43,7 +43,6 @@ function Card({ title, icon: Icon, children, right, id }) {
 export default function SellerHome({ user, kind, onNavigate }) {
   const copy = COPY[kind];
   const data = DEMO[kind];
-  const RoleIcon = copy.icon;
   const name = (user?.nombres || '').split(' ')[0] || 'vecino';
   const [applied, setApplied] = useState({});
   const [period, setPeriod] = useState('semana');
@@ -73,9 +72,6 @@ export default function SellerHome({ user, kind, onNavigate }) {
       <section className="bg-gradient-to-b from-cielo to-cielo-claro">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-8 px-4 pt-10 pb-16 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-4 text-white">
-            <span className="flex items-center gap-2 self-start rounded-full border border-white/40 bg-white/20 px-3.5 py-1.5 text-sm font-semibold">
-              <RoleIcon className="h-4 w-4" /> Mi inicio · {copy.label}
-            </span>
             <h1 className="font-display text-3xl font-bold leading-tight sm:text-[42px]">Hola, {name}. {copy.title}</h1>
             <p className="max-w-xl text-lg">{copy.sub}</p>
             <div className="flex flex-wrap gap-3 pt-1">
@@ -102,7 +98,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold text-tinta">Tienes {urgent.length} productos que vencen en 2 días o menos</span>
-              <span className="text-sm text-tinta-suave">Ponlos en promoción ahora y no pierdas esa plata.</span>
+              <span className="text-sm text-tinta-suave">Ponlos en promoción y no pierdas tu dinero.</span>
             </span>
             <span className="w-full rounded-full bg-cielo px-4 py-2 text-center text-sm font-semibold text-white sm:w-auto">Ver y poner en promoción</span>
           </a>

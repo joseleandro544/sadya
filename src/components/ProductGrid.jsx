@@ -151,7 +151,7 @@ export default function ProductGrid({
             Vencen pronto: rescátalos con descuento
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Primero lo que vence antes y lo que está más cerca de ti.
+            Promociones más cerca de ti.
           </p>
         </div>
 
@@ -167,16 +167,10 @@ export default function ProductGrid({
         <div className="mb-8 p-5 bg-white rounded-3xl border border-slate-100 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <SlidersHorizontal className="h-4.5 w-4.5 text-blue-600" />
-            <h3 className="text-sm font-bold text-slate-900">
-              Simulador de Preferencias del Consumidor
+            <h3 className="text-sm font-bold text-slate-900 mb-0">
+              Productos para ti
             </h3>
-            <span className="bg-orange-100 text-orange-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
-              Lógica de Negocio
-            </span>
           </div>
-          <p className="text-xs text-slate-500 mb-4">
-            Para simular el ordenamiento personalizado requerido, selecciona una preferencia a continuación. El sistema moverá los productos de esa categoría al principio de la lista de forma dinámica:
-          </p>
           <div className="flex flex-wrap gap-2">
             {interestOptions.map((opt) => {
               const isActive = opt.id === 'none' 
