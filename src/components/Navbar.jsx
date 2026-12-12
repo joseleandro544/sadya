@@ -32,6 +32,7 @@ export default function Navbar({
   onSelectCategory,
   onLogout,
   onOpenSellerProducts,
+  onOpenPublish,
   onOpenProfile,
   onOpenMyHome
 }) {
@@ -191,12 +192,12 @@ export default function Navbar({
                   <span>Inicio</span>
                 </button>
                 <button
-                  onClick={onOpenSellerProducts}
+                  onClick={onOpenPublish}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-200 hover:shadow-lg hover:from-blue-700 hover:to-indigo-700 transition-all cursor-pointer"
-                  title="Ir al formulario de registro de productos"
+                  title="Publicar un producto en 3 pasos"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-white" />
-                  <span>Registro de Productos</span>
+                  <span>Publicar producto</span>
                   <span className="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[9px] font-black uppercase">
                     {user?.rol === 'Campesino' || user?.rol === 'Productor' ? '🌾 Campesino' : '🏪 Tendero'}
                   </span>
@@ -604,13 +605,13 @@ export default function Navbar({
                   <button 
                     onClick={() => {
                       setIsMobileMenuOpen(false);
-                      if (onOpenSellerProducts) onOpenSellerProducts();
+                      if (onOpenPublish) onOpenPublish();
                     }}
                     className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-black text-blue-700 bg-blue-50 hover:bg-blue-100 transition-all duration-200 cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
                       <ShoppingBag className="h-5 w-5 text-blue-600" />
-                      <span>Registro de Productos</span>
+                      <span>Publicar producto</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-blue-200 text-blue-800 text-[10px] font-black uppercase">
                       {user?.rol === 'Campesino' || user?.rol === 'Productor' ? 'Campesino' : 'Tendero'}

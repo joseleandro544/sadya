@@ -363,7 +363,7 @@ function App() {
           user={user}
           kind={sellerKind}
           onBack={() => setCurrentPage('my-home')}
-          onDone={(msg) => { showToast(msg); setCurrentPage('my-home'); }}
+          onDone={(msg) => { showToast(msg); setCurrentPage('seller-products'); }}
         />
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl animate-slide-in">
@@ -380,7 +380,8 @@ function App() {
       <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans">
         <SellerProductsPage 
           user={user} 
-          onBack={() => setCurrentPage('home')} 
+          onBack={() => setCurrentPage('my-home')} 
+          onPublish={() => setCurrentPage('quick-publish')}
         />
         {/* Toast Notification */}
         {toast && (
@@ -440,6 +441,7 @@ function App() {
         onOpenDelivererRegister={() => setCurrentPage('register-deliverer')}
         onOpenFoundationRegister={() => setCurrentPage('register-foundation')}
         onOpenSellerProducts={() => setCurrentPage('seller-products')}
+        onOpenPublish={() => setCurrentPage('quick-publish')}
         onOpenProfile={() => setCurrentPage('profile')}
         onOpenMyHome={() => setCurrentPage('my-home')}
         onGoToHome={() => {
