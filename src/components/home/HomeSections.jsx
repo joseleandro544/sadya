@@ -9,9 +9,9 @@ import campesinoImg from '../../assets/familia/15-Campesino.webp';
 export function HoraSadyaBar({ onSeeNow }) {
   return (
     <div className="bg-cielo-noche px-4 py-2.5 text-center text-sm text-white">
-      <span className="font-bold">Hora SADYA</span> hoy de 6:00 a 8:00 p. m.: lo que vence hoy baja todavía más.{' '}
+      <span className="font-bold">Hora SADYA, de 6:00 a 8:00 p. m.:</span> ¡todo baja aún más! Aprovecha los últimos descuentos del día.{' '}
       <button type="button" onClick={onSeeNow} className="font-semibold underline underline-offset-2 cursor-pointer">
-        Ver ahora
+        Comprar ahora
       </button>
     </div>
   );
@@ -25,11 +25,11 @@ export function SkyHero({ onSeePromos, onHowItWorks }) {
           <span className="self-start rounded-full border border-white/40 bg-white/20 px-3.5 py-1.5 text-sm font-semibold">
             Promociones de comida buena que vence pronto
           </span>
-          <h1 className="font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-[58px]">
-            Tu mercado rinde más.<br />Y alcanza para otros.
+          <h1 className="font-display text-[32px] font-bold leading-[1.1] sm:text-5xl lg:text-[48px]">
+            Tu mercado rinde más, ahorras dinero y ayudas a alimentar a otras familias.
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-white">
-            Ahorra hasta 60% en pan, frutas, verduras y lácteos de las tiendas de tu barrio. Cada compra ayuda a que otra familia también coma.
+            Ahorra hasta 60% en pan, frutas, verduras, postres y lácteos de las tiendas de tu barrio. Cada compra ayuda a que otra familia asegure su alimentación.
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <button type="button" onClick={onSeePromos} className="cursor-pointer rounded-full bg-white px-7 py-4 text-base font-semibold text-cielo-noche shadow-sm hover:bg-celeste">
@@ -62,7 +62,7 @@ const BENEFITS = [
   { icon: Percent, t: 'Hasta 60% menos', d: 'en comida que vence pronto' },
   { icon: MapPin, t: 'Recoges cerca', d: 'en tiendas de tu barrio' },
   { icon: ShieldCheck, t: 'Pago seguro', d: 'en línea, sin efectivo' },
-  { icon: HeartHandshake, t: 'Cada compra ayuda', d: 'a que otra familia coma' },
+  { icon: HeartHandshake, t: 'Cada compra ayuda', d: 'a que otra familia se alimente' },
 ];
 
 export function BenefitsStrip() {
@@ -88,8 +88,8 @@ export function BenefitsStrip() {
 export function EntryDoors({ onShopper, onStore, onFarmer }) {
   const doors = [
     { t: 'Quiero ahorrar', d: 'Promociones cerca de ti, lo que ahorras y la comida que salvas.', cta: 'Ver promociones', img: clienteImg, onClick: onShopper },
-    { t: 'Tengo una tienda', d: 'Súper, fruver, panadería o restaurante: vende lo que se te iba a perder.', cta: 'Empezar a vender', img: tenderoImg, onClick: onStore },
-    { t: 'Soy campesino', d: 'Precios para decidir y venta de la cosecha que no pasa por calibre.', cta: 'Publicar cosecha', img: campesinoImg, onClick: onFarmer },
+    { t: 'Tengo una tienda', d: 'Supermercado, fruver, panadería o restaurante: vende lo que se te iba a perder.', cta: 'Empezar a vender', img: tenderoImg, onClick: onStore },
+    { t: 'Soy campesino', d: 'Vende toda tu cosecha a tiempo y sin perder dinero.', cta: 'Publicar cosecha', img: campesinoImg, onClick: onFarmer },
   ];
   return (
     <section aria-label="Elige cómo entrar" className="mx-auto mt-14 grid max-w-7xl grid-cols-1 gap-5 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
@@ -149,7 +149,7 @@ export function ImpactBand() {
     <section aria-label="Lo que logramos juntos" className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-6 rounded-[28px] bg-gradient-to-br from-cielo to-cielo-noche p-8 text-white sm:p-10">
         <div className="flex flex-col gap-1.5">
-          <h2 className="font-display text-3xl font-bold">Primero ahorras tú. Después alcanza para otros.</h2>
+          <h2 className="font-display text-3xl font-bold">Primero ahorras tú. Después alcanza para la seguridad alimentaria de otra familia.</h2>
           <p className="text-base text-blue-100">Lo que ha logrado la comunidad SADYA este mes.</p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
