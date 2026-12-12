@@ -32,6 +32,7 @@ export default function Navbar({
   onSelectCategory,
   onLogout,
   onOpenSellerProducts,
+  onOpenPublish,
   onOpenProfile,
   onOpenMyHome
 }) {
@@ -138,7 +139,7 @@ export default function Navbar({
               </button>
 
               {/* Logo */}
-              <div className="flex items-center gap-1 cursor-pointer">
+              <div className="flex items-center gap-1 cursor-pointer" onClick={() => (user ? onOpenMyHome?.() : onGoToHome?.())}>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-lg shadow-md shadow-blue-200">
                   S
                 </div>
@@ -183,20 +184,28 @@ export default function Navbar({
             {isSeller && (
               <div className="hidden lg:flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/80">
                 <button
-                  onClick={onGoToHome}
+                  onClick={onOpenMyHome}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shadow-none hover:shadow-xs"
-                  title="Ir a la pantalla de inicio"
+                  title="Mi inicio: alertas, ventas y precios"
                 >
                   <Home className="h-3.5 w-3.5 text-slate-500" />
-                  <span>Inicio</span>
+                  <span>Mi inicio</span>
                 </button>
                 <button
-                  onClick={onOpenSellerProducts}
+                  onClick={onGoToHome}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shadow-none hover:shadow-xs"
+                  title="Ver el mercado de ventas"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5 text-slate-500" />
+                  <span>Mercado</span>
+                </button>
+                <button
+                  onClick={onOpenPublish}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-200 hover:shadow-lg hover:from-blue-700 hover:to-indigo-700 transition-all cursor-pointer"
-                  title="Ir al formulario de registro de productos"
+                  title="Publicar un producto en 3 pasos"
                 >
                   <ShoppingBag className="h-3.5 w-3.5 text-white" />
-                  <span>Registro de Productos</span>
+                  <span>Publicar producto</span>
                   <span className="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[9px] font-black uppercase">
                     {user?.rol === 'Campesino' || user?.rol === 'Productor' ? '🌾 Campesino' : '🏪 Tendero'}
                   </span>
@@ -584,7 +593,7 @@ export default function Navbar({
                   className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all duration-200 cursor-pointer"
                 >
                   <Home className="h-5 w-5 text-slate-400" />
-                  <span>Inicio</span>
+                  <span>{user ? 'Mercado' : 'Inicio'}</span>
                 </button>
 
                 {user && (
@@ -604,13 +613,13 @@ export default function Navbar({
                   <button 
                     onClick={() => {
                       setIsMobileMenuOpen(false);
-                      if (onOpenSellerProducts) onOpenSellerProducts();
+                      if (onOpenPublish) onOpenPublish();
                     }}
                     className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-black text-blue-700 bg-blue-50 hover:bg-blue-100 transition-all duration-200 cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
                       <ShoppingBag className="h-5 w-5 text-blue-600" />
-                      <span>Registro de Productos</span>
+                      <span>Publicar producto</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-blue-200 text-blue-800 text-[10px] font-black uppercase">
                       {user?.rol === 'Campesino' || user?.rol === 'Productor' ? 'Campesino' : 'Tendero'}
