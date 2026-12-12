@@ -148,7 +148,7 @@ export default function ProductGrid({
       <div className={`flex flex-col md:flex-row md:items-end justify-between gap-4 ${isCategorySelected ? 'mb-5' : 'mb-8'}`}>
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-cielo-noche sm:text-3xl">
-            Compra ahora: rescátalos con descuento
+            Vencen pronto: rescátalos con descuento
           </h2>
           <p className="text-sm text-slate-500 mt-1">
             Promociones más cerca de ti.
