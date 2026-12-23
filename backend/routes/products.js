@@ -321,4 +321,125 @@ router.post('/products/discard', requireAuth, async (req, res) => {
   }
 });
 
+// ── PUT /api/products/:id ───────────────────────────────
+// El vendedor edita su producto (precio, promoción, cantidad, vencimiento...).
+// Solo el dueño, y solo mientras el producto sigue a la venta.
+router.put('/products/:id', requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ status: 'error', message: 'Producto no válido.' });
+    }
+
+    const found = await query(
+      `SELECT id_estado, costo_original FROM t_productos WHERE id_producto = $1 AND id_usuario = $2`,
+      [id, req.userId]
+    );
+    if (found.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Producto no encontrado o no es tuyo.' });
+    }
+    if (![1, 4, 6].includes(found.rows[0].id_estado)) {
+      return res.status(409).json({ status: 'error', message: 'Este producto ya no está a la venta y no se puede editar.' });
+    }
+
+    const b = req.body || {};
+    const sets = [];
+    const vals = [];
+    const add = (col, val) => { vals.push(val); sets.push(`${col} = $${vals.length}`); };
+
+    if (b.nombre_producto !== undefined) {
+      if (!String(b.nombre_producto).trim()) return res.status(400).json({ status: 'error', message: 'El nombre no puede quedar vacío.' });
+      add('nombre_producto', String(b.nombre_producto).trim());
+    }
+    if (b.categoria !== undefined) {
+      if (!String(b.categoria).trim()) return res.status(400).json({ status: 'error', message: 'La categoría no puede quedar vacía.' });
+      add('categoria', String(b.categoria).trim());
+    }
+    let original = Number(found.rows[0].costo_original);
+    if (b.costo_original !== undefined) {
+      original = Number(b.costo_original);
+      if (!(original > 0)) return res.status(400).json({ status: 'error', message: 'El precio debe ser un número mayor que cero.' });
+      add('costo_original', original);
+    }
+    if (b.costo_con_descuento !== undefined) {
+      const hasPromo = b.costo_con_descuento !== null && b.costo_con_descuento !== '';
+      if (hasPromo) {
+        const promo = Number(b.costo_con_descuento);
+        if (!(promo > 0) || promo >= original) {
+          return res.status(400).json({ status: 'error', message: 'El precio con descuento debe ser menor que el precio normal.' });
+        }
+        add('costo_con_descuento', promo);
+      } else {
+        add('costo_con_descuento', null);
+      }
+      // Con promoción el producto pasa a "En promoción" (4); sin ella vuelve a "Inventario" (1)
+      add('id_estado', hasPromo ? 4 : 1);
+    }
+    if (b.cantidad_disponible !== undefined) {
+      const q = Number(b.cantidad_disponible);
+      if (!Number.isInteger(q) || q < 0) return res.status(400).json({ status: 'error', message: 'La cantidad debe ser un número entero, cero o más.' });
+      add('cantidad_disponible', q);
+    }
+    if (b.fecha_vencimiento !== undefined) {
+      const d = String(b.fecha_vencimiento).substring(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ status: 'error', message: 'La fecha de vencimiento no es válida.' });
+      add('fecha_vencimiento', d);
+      add('fecha_fin_promocion', `${d} 00:00:00`);
+    }
+    if (b.descripcion !== undefined) add('descripcion', b.descripcion ? String(b.descripcion).trim() : null);
+    if (b.imagen_url !== undefined) add('imagen_url', b.imagen_url ? String(b.imagen_url).trim() : null);
+
+    if (sets.length === 0) {
+      return res.status(400).json({ status: 'error', message: 'No hay cambios para guardar.' });
+    }
+
+    vals.push(id, req.userId);
+    const result = await query(
+      `UPDATE t_productos SET ${sets.join(', ')}
+       WHERE id_producto = $${vals.length - 1} AND id_usuario = $${vals.length}
+       RETURNING *`,
+      vals
+    );
+    res.status(200).json({ status: 'ok', message: 'Producto actualizado.', data: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Error al editar producto:', err.message);
+    res.status(500).json({ status: 'error', message: 'No se pudo guardar el cambio.', detail: err.message });
+  }
+});
+
+// ── DELETE /api/products/:id ────────────────────────────
+// Quita un producto que todavía está a la venta. Si ya tiene historia
+// (por ejemplo una donación) no se borra: se marca como descartado.
+router.delete('/products/:id', requireAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ status: 'error', message: 'Producto no válido.' });
+    }
+    const found = await query(
+      `SELECT id_estado FROM t_productos WHERE id_producto = $1 AND id_usuario = $2`,
+      [id, req.userId]
+    );
+    if (found.rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Producto no encontrado o no es tuyo.' });
+    }
+    if (![1, 4, 6].includes(found.rows[0].id_estado)) {
+      return res.status(409).json({ status: 'error', message: 'Este producto ya es parte del historial y no se puede quitar.' });
+    }
+    try {
+      await query(`DELETE FROM t_productos WHERE id_producto = $1 AND id_usuario = $2`, [id, req.userId]);
+    } catch (err) {
+      if (err.code !== '23503') throw err; // tiene registros ligados: se descarta en vez de borrar
+      await query(
+        `UPDATE t_productos SET id_estado = 5, cantidad_disponible = 0 WHERE id_producto = $1 AND id_usuario = $2`,
+        [id, req.userId]
+      );
+    }
+    res.status(200).json({ status: 'ok', message: 'Producto quitado de la venta.' });
+  } catch (err) {
+    console.error('❌ Error al quitar producto:', err.message);
+    res.status(500).json({ status: 'error', message: 'No se pudo quitar el producto.', detail: err.message });
+  }
+});
+
 export default router;

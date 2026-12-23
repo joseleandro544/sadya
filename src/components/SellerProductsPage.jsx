@@ -1,4 +1,6 @@
 import { apiFetch } from '../api';
+import EditProductModal from './seller/EditProductModal';
+import { unitOf } from './seller/sellerData';
 import { useState, useEffect } from 'react';
 import { 
   ArrowLeft, ShoppingBag, PlusCircle, CheckCircle, ShieldAlert, 
@@ -10,6 +12,7 @@ export default function SellerProductsPage({ user, onBack, onPublish }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [editing, setEditing] = useState(null);
   
 
   // Restrict access to farmer and store roles
@@ -69,6 +72,24 @@ export default function SellerProductsPage({ user, onBack, onPublish }) {
       }
     } catch (err) {
       setError('No se pudo conectar con el servidor para la donación.');
+    }
+  };
+
+  const handleRemove = async (product) => {
+    if (!window.confirm(`¿Quitar "${product.nombre_producto}" de la venta? Dejará de verse en SADYA.`)) return;
+    setError('');
+    setSuccess('');
+    try {
+      const res = await apiFetch(`/api/products/${product.id_producto}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.message || 'No se pudo quitar el producto.');
+      } else {
+        setSuccess('Producto quitado de la venta.');
+        fetchProducts();
+      }
+    } catch {
+      setError('No se pudo conectar con el servidor.');
     }
   };
 
@@ -364,7 +385,7 @@ export default function SellerProductsPage({ user, onBack, onPublish }) {
 
                       {/* Stock overlay badge */}
                       <div className="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm text-white px-2.5 py-1 rounded-xl text-xs font-bold">
-                        Stock: {product.cantidad_disponible} und
+                        Stock: {product.cantidad_disponible} {unitOf({ descripcion: product.descripcion })}
                       </div>
                     </div>
 
@@ -406,6 +427,27 @@ export default function SellerProductsPage({ user, onBack, onPublish }) {
                         <span>Vence: <strong className="text-slate-700">{formattedDate}</strong></span>
 
                         {/* Expiry Action Buttons (Donate / Discard) */}
+                        {expiryInfo.color !== 'red' && !isDonated && [1, 4, 6].includes(product.id_estado) && (
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEditing(product)}
+                              className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-2.5 py-1 font-bold transition-all cursor-pointer text-[10px]"
+                              title="Cambiar precio, promoción, cantidad o fecha"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(product)}
+                              className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg px-2.5 py-1 font-bold transition-all cursor-pointer text-[10px]"
+                              title="Quitar de la venta"
+                            >
+                              Quitar
+                            </button>
+                          </div>
+                        )}
+
                         {expiryInfo.color === 'red' && !isDonated && product.cantidad_disponible > 0 && (
                           <div className="flex gap-1.5">
                             <button
@@ -456,6 +498,13 @@ export default function SellerProductsPage({ user, onBack, onPublish }) {
 
       </main>
 
+      {editing && (
+        <EditProductModal
+          product={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(msg) => { setEditing(null); setSuccess(msg); fetchProducts(); }}
+        />
+      )}
     </div>
   );
 }
