@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SellerBell from './seller/SellerBell';
 import { 
   Menu, MapPin, Search, Bell, User, ShoppingCart, X, Check,
   Home, Grid, ShoppingBag, Leaf, Handshake, HelpCircle, LogOut, ChevronDown, ChevronUp,
@@ -226,6 +227,9 @@ export default function Navbar({
               </button>
 
               {/* Notifications Dropdown */}
+              {isSeller ? (
+                <SellerBell user={user} onOpenMyHome={onOpenMyHome} />
+              ) : (
               <div className="relative">
                 <button 
                   onClick={handleToggleNotifications}
@@ -320,6 +324,7 @@ export default function Navbar({
                   </div>
                 )}
               </div>
+              )}
 
               {/* My Account / Profile Dropdown */}
               <div className="relative">
