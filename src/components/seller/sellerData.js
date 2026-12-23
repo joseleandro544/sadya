@@ -107,3 +107,30 @@ export const qtyText = (q, u) => {
   if (q === 1 || u === 'kg') return `${q} ${u}`;
   return `${q} ${u.endsWith('d') ? `${u}es` : `${u}s`}`;
 };
+
+// ── Productos reales del vendedor ─────────────────────────
+export const daysUntil = (iso) => {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const d = new Date(`${String(iso).slice(0, 10)}T00:00:00`);
+  return Math.round((d - t) / 86400000);
+};
+
+// "Vendido por kg" -> "kg"
+export const unitOf = (p) => (/^Vendido por (.+)$/i.exec(p.descripcion || '')?.[1] || 'unidad');
+
+// Pasa un producto de la base de datos al formato que usa el inicio
+export function normalizeProduct(p) {
+  const price = Number(p.costo_original);
+  const promo = p.costo_con_descuento ? Number(p.costo_con_descuento) : null;
+  return {
+    id: p.id_producto,
+    n: p.nombre_producto,
+    q: p.cantidad_disponible,
+    u: unitOf(p),
+    price,
+    promo,
+    days: daysUntil(p.fecha_vencimiento),
+    active: [1, 4, 6].includes(p.id_estado) && p.cantidad_disponible > 0,
+    raw: p,
+  };
+}

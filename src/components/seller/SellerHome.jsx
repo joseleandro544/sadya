@@ -3,12 +3,12 @@
 // Datos de ejemplo hasta conectar pedidos reales y SIPSA-DANE.
 import { useState } from 'react';
 import {
-  Plus, Package, AlertTriangle, Bell, Percent, BarChart3, TrendingUp,
-  MessageCircle, Mail, Smartphone, Check, Info, Landmark,
+  Plus, Package, AlertTriangle, Bell, Percent, BarChart3, Check, Info, Landmark,
 } from 'lucide-react';
 import campesinoImg from '../../assets/familia/15-Campesino.webp';
 import tenderoImg from '../../assets/familia/13-Tendero.webp';
 import { DEMO, suggestDiscount, expiryLevel, money, roundPrice, findRef, qtyText } from './sellerData';
+import useSellerProducts from './useSellerProducts';
 
 const COPY = {
   campesino: {
@@ -42,26 +42,33 @@ function Card({ title, icon: Icon, children, right, id }) {
 
 export default function SellerHome({ user, kind, onNavigate }) {
   const copy = COPY[kind];
-  const data = DEMO[kind];
+  const data = DEMO[kind]; // solo las ventas siguen siendo de ejemplo (aún no hay pedidos)
   const name = (user?.nombres || '').split(' ')[0] || 'vecino';
-  const [applied, setApplied] = useState({});
+  const { products, loading, error, update } = useSellerProducts(user?.id);
+  const [busy, setBusy] = useState(null);
+  const [actionError, setActionError] = useState('');
   const [period, setPeriod] = useState('semana');
-  const [channels, setChannels] = useState({ app: true, whatsapp: true, correo: false });
 
-  const expiring = [...data.inventory].sort((a, b) => a.days - b.days);
-  const urgent = expiring.filter((p) => p.days <= 2);
+  const active = products.filter((p) => p.active);
+  const sellable = active.filter((p) => p.days >= 0).sort((a, b) => a.days - b.days);
+  const expired = active.filter((p) => p.days < 0);
+  const urgent = sellable.filter((p) => p.days <= 2 && !p.promo);
+  const inPromo = sellable.filter((p) => p.promo);
+  const soon = sellable.filter((p) => p.days <= 3);
   const sales = data.sales[period];
   const maxBar = Math.max(...sales.bars, 1);
+
+  const setPromo = async (p, price) => {
+    setBusy(p.id); setActionError('');
+    try { await update(p.id, { costo_con_descuento: price }); } catch (e) { setActionError(e.message); } finally { setBusy(null); }
+  };
 
   const notices = [
     ...urgent.map((p) => {
       const d = suggestDiscount(p.days);
-      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: `Te sugerimos bajarlo ${d.pct}%: quedaría en ${money(roundPrice(p.price * (1 - d.pct / 100)))} por ${p.u}.`, when: 'Hace 1 hora', strong: true };
+      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: `Te sugerimos bajarlo ${d.pct}%: quedaría en ${money(roundPrice(p.price * (1 - d.pct / 100)))} por ${p.u}.`, strong: true };
     }),
-    { icon: Package, t: 'Nueva venta', d: `${data.recent[0].who} compró ${data.recent[0].what}.`, when: data.recent[0].when },
-    kind === 'campesino'
-      ? { icon: TrendingUp, t: 'El precio de la papa subió 4% en Corabastos', d: 'Buen momento para publicar si tienes cosecha lista.', when: 'Hoy 6:00 a. m.' }
-      : { icon: TrendingUp, t: 'Tomate chonto de finca a $2.200 el kg', d: 'Un campesino de Fusagasugá publicó 200 kg. Más barato que en plaza.', when: 'Hoy 6:00 a. m.' },
+    ...expired.map((p) => ({ icon: AlertTriangle, t: `${p.n} ya venció`, d: 'Ya no se puede vender. Dónalo o descártalo en Mis productos.', strong: true })),
   ];
 
   const unitLabel = kind === 'campesino' ? 'kg vendidos' : 'productos vendidos';
@@ -97,12 +104,26 @@ export default function SellerHome({ user, kind, onNavigate }) {
               <AlertTriangle className="h-5 w-5" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-semibold text-tinta">Tienes {urgent.length} productos que vencen en 2 días o menos</span>
+              <span className="font-semibold text-tinta">
+                {urgent.length === 1 ? 'Tienes 1 producto que vence' : `Tienes ${urgent.length} productos que vencen`} en 2 días o menos
+              </span>
               <span className="text-sm text-tinta-suave">Ponlos en promoción y no pierdas tu dinero.</span>
             </span>
             <span className="w-full rounded-full bg-cielo px-4 py-2 text-center text-sm font-semibold text-white sm:w-auto">Ver y poner en promoción</span>
           </a>
         )}
+
+        {error && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+        {/* Mi inventario de un vistazo (datos reales) */}
+        <section aria-label="Mi inventario" className="grid grid-cols-3 gap-3">
+          {[[sellable.length, 'a la venta'], [soon.length, 'vencen en 3 días o menos'], [inPromo.length, 'en promoción']].map(([v, t]) => (
+            <div key={t} className="flex flex-col gap-0.5 rounded-[20px] border border-borde bg-white p-4">
+              <span className="font-display text-[28px] font-bold leading-none text-cielo-noche">{loading ? '…' : v}</span>
+              <span className="text-sm text-tinta-suave">{t}</span>
+            </div>
+          ))}
+        </section>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_360px]">
           {/* Alertas de vencimiento + promociones sugeridas */}
@@ -110,37 +131,50 @@ export default function SellerHome({ user, kind, onNavigate }) {
             <p className="-mt-2 text-[15px] text-tinta-suave">
               Entre menos días le quedan, más descuento te sugerimos. Con un toque queda publicado en promoción.
             </p>
-            <ul className="flex flex-col divide-y divide-borde">
-              {expiring.map((p) => {
-                const lvl = expiryLevel(p.days);
-                const d = suggestDiscount(p.days);
-                const promo = roundPrice(p.price * (1 - d.pct / 100));
-                const done = applied[p.n];
-                return (
-                  <li key={p.n} className="flex flex-wrap items-center gap-3 py-3.5">
-                    <span className={`h-3 w-3 flex-none rounded-full ${lvl.dot}`} />
-                    <span className="flex min-w-[160px] flex-1 flex-col">
-                      <span className="font-semibold text-tinta">{p.n}</span>
-                      <span className="text-sm text-tinta-suave">{qtyText(p.q, p.u)} · {money(p.price)} por {p.u}</span>
-                    </span>
-                    <span className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${lvl.cls}`}>{lvl.t}</span>
-                    {d.pct > 0 ? (
-                      done ? (
-                        <span className="flex items-center gap-1.5 rounded-full bg-celeste px-4 py-2 text-sm font-semibold text-cielo">
-                          <Check className="h-4 w-4" /> En promoción a {money(promo)}
+            {actionError && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
+            {!loading && sellable.length === 0 ? (
+              <div className="flex flex-col items-start gap-3 rounded-2xl bg-bruma p-5">
+                <span className="font-semibold text-tinta">Aún no tienes productos a la venta</span>
+                <span className="text-sm text-tinta-suave">Publica el primero en 3 toques y aquí verás cuándo vence y qué descuento ponerle.</span>
+                <button type="button" onClick={() => onNavigate('quick-publish')} className="flex cursor-pointer items-center gap-2 rounded-full bg-cielo px-5 py-2.5 text-sm font-semibold text-white hover:bg-cielo-noche">
+                  <Plus className="h-4 w-4" /> Publicar mi primer producto
+                </button>
+              </div>
+            ) : (
+              <ul className="flex flex-col divide-y divide-borde">
+                {sellable.map((p) => {
+                  const lvl = expiryLevel(p.days);
+                  const d = suggestDiscount(p.days);
+                  const suggested = roundPrice(p.price * (1 - d.pct / 100));
+                  return (
+                    <li key={p.id} className="flex flex-wrap items-center gap-3 py-3.5">
+                      <span className={`h-3 w-3 flex-none rounded-full ${lvl.dot}`} />
+                      <span className="flex min-w-[160px] flex-1 flex-col">
+                        <span className="font-semibold text-tinta">{p.n}</span>
+                        <span className="text-sm text-tinta-suave">{qtyText(p.q, p.u)} · {money(p.price)} por {p.u}</span>
+                      </span>
+                      <span className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${lvl.cls}`}>{lvl.t}</span>
+                      {p.promo ? (
+                        <span className="flex items-center gap-2">
+                          <span className="flex items-center gap-1.5 rounded-full bg-celeste px-4 py-2 text-sm font-semibold text-cielo">
+                            <Check className="h-4 w-4" /> En promoción a {money(p.promo)}
+                          </span>
+                          <button type="button" disabled={busy === p.id} onClick={() => setPromo(p, null)} className="cursor-pointer text-sm font-semibold text-tinta-suave hover:text-cielo hover:underline">
+                            Quitar
+                          </button>
                         </span>
-                      ) : (
-                        <button type="button" onClick={() => setApplied((a) => ({ ...a, [p.n]: true }))} className="cursor-pointer rounded-full bg-cielo px-4 py-2 text-sm font-semibold text-white hover:bg-cielo-noche">
-                          Bajar {d.pct}% → {money(promo)}
+                      ) : d.pct > 0 ? (
+                        <button type="button" disabled={busy === p.id} onClick={() => setPromo(p, suggested)} className="cursor-pointer rounded-full bg-cielo px-4 py-2 text-sm font-semibold text-white hover:bg-cielo-noche disabled:opacity-50">
+                          {busy === p.id ? 'Guardando…' : `Bajar ${d.pct}% → ${money(suggested)}`}
                         </button>
-                      )
-                    ) : (
-                      <span className="text-sm text-tinta-suave">Sin descuento por ahora</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      ) : (
+                        <span className="text-sm text-tinta-suave">Sin descuento por ahora</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-2xl bg-bruma p-3.5 text-[13px] text-tinta-suave">
               <span><b className="text-tinta">Regla de descuento:</b></span>
               <span>Hoy 50%</span><span>Mañana 40%</span><span>2 a 3 días 30%</span><span>4 a 7 días 15%</span>
@@ -149,35 +183,33 @@ export default function SellerHome({ user, kind, onNavigate }) {
 
           {/* Avisos */}
           <Card title="Avisos" icon={Bell}>
-            <ul className="-mt-1 flex flex-col gap-2.5">
-              {notices.map((n) => (
-                <li key={n.t} className={`flex gap-3 rounded-2xl p-3.5 ${n.strong ? 'bg-amber-50' : 'bg-bruma'}`}>
-                  <n.icon className={`mt-0.5 h-5 w-5 flex-none ${n.strong ? 'text-amber-700' : 'text-cielo'}`} />
-                  <span className="flex flex-col">
-                    <span className="font-semibold text-tinta">{n.t}</span>
-                    <span className="text-sm text-tinta-suave">{n.d}</span>
-                    <span className="mt-0.5 text-xs text-tinta-suave">{n.when}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-col gap-2 border-t border-borde pt-3">
-              <span className="text-sm font-semibold text-tinta">¿Por dónde te avisamos?</span>
-              {[['app', 'En SADYA', Smartphone], ['whatsapp', 'WhatsApp', MessageCircle], ['correo', 'Correo', Mail]].map(([k, t, Icon]) => (
-                <label key={k} className="flex cursor-pointer items-center justify-between gap-3 text-[15px] text-tinta">
-                  <span className="flex items-center gap-2"><Icon className="h-4 w-4 text-cielo" /> {t}</span>
-                  <input type="checkbox" checked={channels[k]} onChange={() => setChannels((c) => ({ ...c, [k]: !c[k] }))} className="peer sr-only" />
-                  <span className="relative h-6 w-11 rounded-full bg-borde transition peer-checked:bg-cielo after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
-                </label>
-              ))}
-              <span className="text-xs text-tinta-suave">Te avisamos 3 días antes, 1 día antes y el mismo día a las 2:00 p. m.</span>
+            {notices.length === 0 ? (
+              <p className="-mt-1 rounded-2xl bg-bruma p-3.5 text-[15px] text-tinta-suave">
+                {loading ? 'Revisando tus productos…' : 'Todo en orden: no tienes productos por vencer.'}
+              </p>
+            ) : (
+              <ul className="-mt-1 flex flex-col gap-2.5">
+                {notices.map((n) => (
+                  <li key={n.t} className="flex gap-3 rounded-2xl bg-amber-50 p-3.5">
+                    <n.icon className="mt-0.5 h-5 w-5 flex-none text-amber-700" />
+                    <span className="flex flex-col">
+                      <span className="font-semibold text-tinta">{n.t}</span>
+                      <span className="text-sm text-tinta-suave">{n.d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex flex-col gap-1.5 border-t border-borde pt-3">
+              <span className="text-sm font-semibold text-tinta">Avisos por WhatsApp y correo</span>
+              <span className="text-sm text-tinta-suave">Muy pronto te avisaremos 3 días antes, 1 día antes y el mismo día. Por ahora los avisos aparecen aquí cada vez que entras.</span>
             </div>
           </Card>
         </div>
 
         {/* Consulta de ventas */}
         <Card
-          title="Mis ventas"
+          title="Mis ventas (ejemplo)"
           icon={BarChart3}
           right={(
             <div className="flex rounded-full border border-borde bg-bruma p-1">
@@ -237,15 +269,15 @@ export default function SellerHome({ user, kind, onNavigate }) {
         </Card>
 
         {/* Precio frente a la plaza */}
-        <Card title="Tu precio frente a la plaza" icon={Landmark}>
+        <Card title="Tu precio frente a la plaza (ejemplo)" icon={Landmark}>
           <p className="-mt-2 text-[15px] text-tinta-suave">
-            Comparamos tu precio con el precio mayorista oficial del día que publica el DANE (SIPSA) para plazas como Corabastos.
+            Comparamos tu precio con el precio mayorista de plazas como Corabastos. Por ahora son precios de ejemplo; pronto serán los oficiales que publica el DANE (SIPSA).
           </p>
           <ul className="flex flex-col divide-y divide-borde">
             <li className="hidden grid-cols-[1.2fr_0.7fr_0.7fr_2fr] gap-3 pb-2 text-[13px] font-semibold text-tinta-suave sm:grid">
               <span>Producto</span><span className="text-right">Tu precio</span><span className="text-right">Plaza hoy</span><span>Sugerencia</span>
             </li>
-            {data.inventory.map((p) => {
+            {sellable.map((p) => {
               const ref = findRef(p.n);
               let tip = 'Sin precio público: usa tu precio de lista.';
               let refTxt = '—';
@@ -273,7 +305,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
         </Card>
 
         <p className="flex items-center gap-1.5 text-[13px] text-tinta-suave">
-          <Info className="h-3.5 w-3.5" /> Cifras y precios de ejemplo mientras se conectan tus ventas reales y los precios oficiales del DANE.
+          <Info className="h-3.5 w-3.5" /> Tus productos, vencimientos y promociones son reales. Las ventas y los precios de la plaza son de ejemplo mientras se conectan los pedidos y el DANE.
         </p>
       </div>
     </div>
