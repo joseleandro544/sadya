@@ -15,6 +15,7 @@ import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import profileRoutes from './routes/profile.js';
 import imageRoutes from './routes/images.js';
+import alertRoutes from './routes/alerts.js';
 import { attachTokenOnSuccess } from './middleware/auth.js';
 
 // ── Inicializar Express ─────────────────────────────────
@@ -45,6 +46,7 @@ app.use('/api', registerRoutes);         // POST /api/register/*
 app.use('/api', authRoutes);             // POST /api/auth/*
 app.use('/api', productRoutes);          // GET/POST /api/products/*
 app.use('/api', profileRoutes);          // GET/PUT /api/profile/*
+app.use('/api', alertRoutes);            // GET/PUT/POST /api/alerts/email, POST /api/cron/expiry-alerts
 app.use('/api/images', imageRoutes);     // POST /api/images/signature (banco de imágenes)
 
 // ── Ruta raíz informativa ───────────────────────────────
