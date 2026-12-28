@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Camera, Check, Minus, Plus, Landmark, Percent } from 'lucide-react';
 import { apiFetch } from '../../api';
 import { uploadImage } from '../../lib/images';
-import { CATALOG, UNITS, suggestDiscount, money, roundPrice, findRef, qtyText } from './sellerData';
+import { CATALOG, UNITS, money, roundPrice, findRef, qtyText } from './sellerData';
 
 const isoDays = (n) => {
   const d = new Date();
@@ -54,7 +54,6 @@ export default function QuickPublish({ kind, onBack, onDone }) {
   };
 
   const days = expiry ? daysUntil(expiry) : null;
-  const disc = days !== null ? suggestDiscount(days) : { pct: 0 };
   const priceNum = Number(price) || 0;
   const promoNum = Number(promoText) || 0;
   const promoPrice = promoNum > 0 && promoNum < priceNum ? promoNum : null;
