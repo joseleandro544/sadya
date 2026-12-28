@@ -7,8 +7,9 @@ import {
 } from 'lucide-react';
 import campesinoImg from '../../assets/familia/15-Campesino.webp';
 import tenderoImg from '../../assets/familia/13-Tendero.webp';
-import { DEMO, suggestDiscount, expiryLevel, money, roundPrice, findRef, qtyText } from './sellerData';
+import { DEMO, expiryLevel, money, roundPrice, findRef, qtyText } from './sellerData';
 import useSellerProducts from './useSellerProducts';
+import EditProductModal from './EditProductModal';
 
 const COPY = {
   campesino: {
@@ -44,7 +45,8 @@ export default function SellerHome({ user, kind, onNavigate }) {
   const copy = COPY[kind];
   const data = DEMO[kind]; // solo las ventas siguen siendo de ejemplo (aún no hay pedidos)
   const name = (user?.nombres || '').split(' ')[0] || 'vecino';
-  const { products, loading, error, update } = useSellerProducts(user?.id);
+  const { products, loading, error, update, reload } = useSellerProducts(user?.id);
+  const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(null);
   const [actionError, setActionError] = useState('');
   const [period, setPeriod] = useState('semana');
@@ -65,8 +67,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
 
   const notices = [
     ...urgent.map((p) => {
-      const d = suggestDiscount(p.days);
-      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: `Te sugerimos bajarlo ${d.pct}%: quedaría en ${money(roundPrice(p.price * (1 - d.pct / 100)))} por ${p.u}.`, strong: true };
+      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: 'Considera ponerlo en promoción. Tú decides el descuento.', strong: true };
     }),
     ...expired.map((p) => ({ icon: AlertTriangle, t: `${p.n} ya venció`, d: 'Ya no se puede vender. Dónalo o descártalo en Mis productos.', strong: true })),
   ];
@@ -129,7 +130,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
           {/* Alertas de vencimiento + promociones sugeridas */}
           <Card id="vencimientos" title="Por vencer y promoción sugerida" icon={Percent}>
             <p className="-mt-2 text-[15px] text-tinta-suave">
-              Entre menos días le quedan, más descuento te sugerimos. Con un toque queda publicado en promoción.
+              Estos productos vencen pronto. Un descuento ayuda a venderlos a tiempo. Tú decides cuánto bajar.
             </p>
             {actionError && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
             {!loading && sellable.length === 0 ? (
@@ -144,8 +145,6 @@ export default function SellerHome({ user, kind, onNavigate }) {
               <ul className="flex flex-col divide-y divide-borde">
                 {sellable.map((p) => {
                   const lvl = expiryLevel(p.days);
-                  const d = suggestDiscount(p.days);
-                  const suggested = roundPrice(p.price * (1 - d.pct / 100));
                   return (
                     <li key={p.id} className="flex flex-wrap items-center gap-3 py-3.5">
                       <span className={`h-3 w-3 flex-none rounded-full ${lvl.dot}`} />
@@ -163,22 +162,19 @@ export default function SellerHome({ user, kind, onNavigate }) {
                             Quitar
                           </button>
                         </span>
-                      ) : d.pct > 0 ? (
-                        <button type="button" disabled={busy === p.id} onClick={() => setPromo(p, suggested)} className="cursor-pointer rounded-full bg-cielo px-4 py-2 text-sm font-semibold text-white hover:bg-cielo-noche disabled:opacity-50">
-                          {busy === p.id ? 'Guardando…' : `Bajar ${d.pct}% → ${money(suggested)}`}
-                        </button>
                       ) : (
-                        <span className="text-sm text-tinta-suave">Sin descuento por ahora</span>
+                        <button type="button" onClick={() => setEditing(p.raw)} className="cursor-pointer rounded-full bg-cielo px-4 py-2 text-sm font-semibold text-white hover:bg-cielo-noche">
+                          Ajustar descuento
+                        </button>
+                      )}
+                      {!p.promo && p.days <= 3 && (
+                        <span className="w-full pl-6 text-[13px] text-tinta-suave">Sugerencia: {p.days <= 0 ? 'vence hoy' : p.days === 1 ? 'vence mañana' : `vence en ${p.days} días`}, considera un descuento. Tú decides cuánto.</span>
                       )}
                     </li>
                   );
                 })}
               </ul>
             )}
-            <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-2xl bg-bruma p-3.5 text-[13px] text-tinta-suave">
-              <span><b className="text-tinta">Regla de descuento:</b></span>
-              <span>Hoy 50%</span><span>Mañana 40%</span><span>2 a 3 días 30%</span><span>4 a 7 días 15%</span>
-            </div>
           </Card>
 
           {/* Avisos */}
@@ -308,6 +304,14 @@ export default function SellerHome({ user, kind, onNavigate }) {
           <Info className="h-3.5 w-3.5" /> Tus productos, vencimientos y promociones son reales. Las ventas y los precios de la plaza son de ejemplo mientras se conectan los pedidos y el DANE.
         </p>
       </div>
+
+      {editing && (
+        <EditProductModal
+          product={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); reload(); }}
+        />
+      )}
     </div>
   );
 }
