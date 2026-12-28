@@ -1,13 +1,14 @@
 // Inicio de vendedores (campesino y tienda): alertas de vencimiento, avisos,
 // promociones sugeridas, consulta de ventas y precios frente a la plaza.
 // Datos de ejemplo hasta conectar pedidos reales y SIPSA-DANE.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Plus, Package, AlertTriangle, Bell, Percent, BarChart3, Check, Info, Landmark,
 } from 'lucide-react';
 import campesinoImg from '../../assets/familia/15-Campesino.webp';
 import tenderoImg from '../../assets/familia/13-Tendero.webp';
 import { DEMO, expiryLevel, money, roundPrice, findRef, qtyText } from './sellerData';
+import { apiFetch } from '../../api';
 import useSellerProducts from './useSellerProducts';
 import EditProductModal from './EditProductModal';
 
@@ -38,6 +39,75 @@ function Card({ title, icon: Icon, children, right, id }) {
       </div>
       {children}
     </section>
+  );
+}
+
+// Avisos por correo: el vendedor escribe su correo y los activa.
+function EmailAlerts({ user }) {
+  const [email, setEmail] = useState(user?.email || '');
+  const [on, setOn] = useState(false);
+  const [msg, setMsg] = useState({ ok: true, t: '' });
+  const [busy, setBusy] = useState(false);
+  const valid = /^\S+@\S+\.\S+$/.test(email.trim());
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/alerts/email').then((r) => r.json()).then((b) => {
+      if (alive && b.status === 'ok') { setOn(b.data.enabled); setEmail(b.data.email || ''); }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const save = async (nextOn, nextEmail) => {
+    setBusy(true); setMsg({ ok: true, t: '' });
+    try {
+      const res = await apiFetch('/api/alerts/email', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: nextOn, email: nextEmail }),
+      });
+      const b = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(b.message || 'No se pudo guardar.');
+      setOn(nextOn);
+      setMsg({ ok: true, t: nextOn ? `Listo. Te escribiremos a ${nextEmail.trim()}.` : 'Avisos por correo apagados.' });
+    } catch (e) { setMsg({ ok: false, t: e.message }); } finally { setBusy(false); }
+  };
+
+  const sendTest = async () => {
+    setBusy(true); setMsg({ ok: true, t: '' });
+    try {
+      const res = await apiFetch('/api/alerts/email/test', { method: 'POST' });
+      const b = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(b.message || 'No se pudo enviar.');
+      setMsg({ ok: true, t: b.message });
+    } catch (e) { setMsg({ ok: false, t: e.message }); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-borde pt-4">
+      <label className="flex cursor-pointer items-center justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="font-semibold text-tinta">Avisos por correo</span>
+          <span className="text-sm text-tinta-suave">Un correo cada mañana si tienes productos que vencen en 3 días o menos.</span>
+        </span>
+        <input type="checkbox" checked={on} disabled={busy} onChange={() => (on ? save(false, email) : setOn(true))} className="peer sr-only" />
+        <span className="relative h-6 w-11 flex-none rounded-full bg-borde transition peer-checked:bg-cielo after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
+      </label>
+      {on && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-tinta">¿A qué correo te escribimos?</span>
+          <div className="flex flex-wrap gap-2">
+            <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg({ ok: true, t: '' }); }} placeholder="tucorreo@ejemplo.com" className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-borde px-4 py-2.5 outline-none focus:border-cielo" />
+            <button type="button" disabled={!valid || busy} onClick={() => save(true, email)} className="cursor-pointer rounded-full bg-cielo px-5 py-2.5 text-sm font-semibold text-white hover:bg-cielo-noche disabled:opacity-40">Guardar</button>
+          </div>
+          <button type="button" disabled={!valid || busy} onClick={sendTest} className="self-start cursor-pointer text-sm font-semibold text-cielo hover:underline disabled:opacity-40">Enviarme un correo de prueba</button>
+        </div>
+      )}
+      {msg.t && (
+        <span className={`flex items-center gap-1.5 text-sm font-semibold ${msg.ok ? 'text-cielo' : 'text-red-700'}`}>
+          {msg.ok && <Check className="h-4 w-4" />} {msg.t}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -196,10 +266,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
                 ))}
               </ul>
             )}
-            <div className="flex flex-col gap-1.5 border-t border-borde pt-3">
-              <span className="text-sm font-semibold text-tinta">Avisos por WhatsApp y correo</span>
-              <span className="text-sm text-tinta-suave">Muy pronto te avisaremos 3 días antes, 1 día antes y el mismo día. Por ahora los avisos aparecen aquí cada vez que entras.</span>
-            </div>
+            <EmailAlerts user={user} />
           </Card>
         </div>
 

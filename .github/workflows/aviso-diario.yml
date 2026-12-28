@@ -1,0 +1,25 @@
+# Despierta el servidor cada mañana (7:00 a. m. hora de Colombia) y le pide
+# que envíe los avisos de vencimiento por correo.
+name: Aviso diario de vencimiento
+on:
+  schedule:
+    - cron: '0 12 * * *'   # 12:00 UTC = 7:00 a. m. en Colombia
+  workflow_dispatch: {}      # permite lanzarlo a mano desde la pestaña Actions
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al servidor de SADYA
+        env:
+          API_URL: ${{ secrets.SADYA_API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Faltan los secretos SADYA_API_URL o CRON_SECRET"; exit 1; fi
+          # El servidor gratis se duerme: se reintenta hasta que despierte (máx. ~5 min)
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o out.txt -w '%{http_code}' --max-time 90 -X POST "$API_URL/api/cron/expiry-alerts" -H "x-cron-secret: $CRON_SECRET" || true)
+            echo "Intento $i: HTTP $code"; cat out.txt; echo
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1

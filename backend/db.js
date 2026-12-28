@@ -53,5 +53,19 @@ export const query = (text, params) => pool.query(text, params);
   }
 })();
 
+(async () => {
+  try {
+    await pool.query(`
+      ALTER TABLE t_usuarios
+      ADD COLUMN IF NOT EXISTS avisos_correo boolean DEFAULT false,
+      ADD COLUMN IF NOT EXISTS email_avisos varchar(100),
+      ADD COLUMN IF NOT EXISTS ultimo_aviso_correo date;
+    `);
+    console.log('🟢 Columnas de avisos por correo validadas/actualizadas en t_usuarios');
+  } catch (err) {
+    console.error('⚠️  Error al verificar/actualizar columnas de avisos en t_usuarios:', err.message);
+  }
+})();
+
 // Exportar el pool por si se necesita acceso directo (transacciones, etc.)
 export default pool;
