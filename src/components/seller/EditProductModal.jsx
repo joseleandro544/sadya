@@ -15,7 +15,7 @@ export default function EditProductModal({ product, onClose, onSaved }) {
   const [error, setError] = useState('');
 
   const d = daysUntil(iso(product.fecha_vencimiento));
-  const hint = d <= 7 ? (d <= 0 ? 'vence hoy, un descuento ayuda a venderlo.' : `le quedan ${d} día${d === 1 ? '' : 's'}, un descuento ayuda a venderlo.`) : '';
+  const showHint = d <= 7;
 
   const today = new Date().toISOString().slice(0, 10);
   const pct = Number(price) > 0 && Number(promo) > 0 && Number(promo) < Number(price)
@@ -69,7 +69,7 @@ export default function EditProductModal({ product, onClose, onSaved }) {
           <span className="text-sm font-semibold text-tinta">Precio con descuento <span className="font-normal text-tinta-suave">(déjalo vacío si no hay promoción)</span></span>
           <input className={field} type="number" inputMode="numeric" min="1" value={promo} onChange={(e) => setPromo(e.target.value)} placeholder="Sin promoción" />
           {pct > 0 && <span className="text-sm font-semibold text-cielo">Bajaste {pct}%: se verá a {money(Number(promo))}</span>}
-          {!promo && hint && <span className="text-sm text-tinta-suave">Sugerencia: {hint} Tú decides cuánto.</span>}
+          {!promo && showHint && <span className="text-sm text-tinta-suave">Sugerencia: considera un descuento, para tener mayor publicidad.</span>}
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1.5">

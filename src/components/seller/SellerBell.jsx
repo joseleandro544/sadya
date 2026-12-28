@@ -26,7 +26,7 @@ function buildAlerts(products) {
       alerts.push({
         id: `${p.id}-porvencer-${p.days}`, icon: Clock, tone: p.days <= 1 ? 'red' : 'amber', order: 1 + p.days,
         title: `${p.n} ${when}`,
-        text: 'Considera ponerlo en promoción. Tú decides el descuento.',
+        text: 'Considera ponerlo en promoción.',
       });
     } else if (p.days <= 3 && p.promo) {
       alerts.push({

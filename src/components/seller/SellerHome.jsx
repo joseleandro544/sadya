@@ -67,7 +67,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
 
   const notices = [
     ...urgent.map((p) => {
-      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: 'Considera ponerlo en promoción. Tú decides el descuento.', strong: true };
+      return { icon: AlertTriangle, t: `${p.n} ${expiryLevel(p.days).t.toLowerCase()}`, d: 'Considera ponerlo en promoción.', strong: true };
     }),
     ...expired.map((p) => ({ icon: AlertTriangle, t: `${p.n} ya venció`, d: 'Ya no se puede vender. Dónalo o descártalo en Mis productos.', strong: true })),
   ];
@@ -130,7 +130,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
           {/* Alertas de vencimiento + promociones sugeridas */}
           <Card id="vencimientos" title="Por vencer y promoción sugerida" icon={Percent}>
             <p className="-mt-2 text-[15px] text-tinta-suave">
-              Estos productos vencen pronto. Un descuento ayuda a venderlos a tiempo. Tú decides cuánto bajar.
+              Estos productos vencen pronto. Un descuento ayuda a venderlos a tiempo.
             </p>
             {actionError && <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
             {!loading && sellable.length === 0 ? (
@@ -168,7 +168,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
                         </button>
                       )}
                       {!p.promo && p.days <= 3 && (
-                        <span className="w-full pl-6 text-[13px] text-tinta-suave">Sugerencia: {p.days <= 0 ? 'vence hoy' : p.days === 1 ? 'vence mañana' : `vence en ${p.days} días`}, considera un descuento. Tú decides cuánto.</span>
+                        <span className="w-full pl-6 text-[13px] text-tinta-suave">Sugerencia: considera un descuento, para tener mayor publicidad.</span>
                       )}
                     </li>
                   );

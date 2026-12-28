@@ -205,7 +205,7 @@ export default function QuickPublish({ kind, onBack, onDone }) {
             {days !== null && days <= 7 && (
               <div className="flex flex-col gap-3 rounded-[20px] border-[1.5px] border-cielo bg-white p-4">
                 <span className="flex items-center gap-2 font-semibold"><Percent className="h-5 w-5 text-cielo" /> ¿Quieres ponerle descuento? <span className="font-normal text-tinta-suave">(opcional)</span></span>
-                <span className="text-sm text-tinta-suave">Sugerencia: como {disc.why}, un descuento ayuda a venderlo antes de que se pierda. Tú decides cuánto.</span>
+                <span className="text-sm text-tinta-suave">Sugerencia: considera un descuento, para tener mayor publicidad.</span>
                 <div className="flex items-center rounded-2xl border-[1.5px] border-borde px-4 focus-within:border-cielo">
                   <span className="font-display text-2xl font-bold text-tinta-suave">$</span>
                   <input type="number" inputMode="numeric" value={promoText} onChange={(e) => setPromoText(e.target.value)} placeholder="Precio con descuento" className="w-full py-3 pl-2 font-display text-2xl font-bold outline-none" />
