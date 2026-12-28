@@ -39,7 +39,7 @@ export default function QuickPublish({ kind, onBack, onDone }) {
   const [expiry, setExpiry] = useState('');
   const [otherDate, setOtherDate] = useState(false);
   const [price, setPrice] = useState('');
-  const [usePromo, setUsePromo] = useState(true);
+  const [promoText, setPromoText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -56,10 +56,13 @@ export default function QuickPublish({ kind, onBack, onDone }) {
   const days = expiry ? daysUntil(expiry) : null;
   const disc = days !== null ? suggestDiscount(days) : { pct: 0 };
   const priceNum = Number(price) || 0;
-  const promoPrice = usePromo && disc.pct > 0 ? roundPrice(priceNum * (1 - disc.pct / 100)) : null;
+  const promoNum = Number(promoText) || 0;
+  const promoPrice = promoNum > 0 && promoNum < priceNum ? promoNum : null;
+  const promoPct = promoPrice ? Math.round((1 - promoPrice / priceNum) * 100) : 0;
+  const promoTooHigh = promoNum > 0 && promoNum >= priceNum;
   const refPrice = ref?.sipsa ? ref.ref : null;
 
-  const canNext = (step === 1 && name.trim().length >= 2) || (step === 2 && qty > 0 && expiry && days >= 0) || (step === 3 && priceNum > 0);
+  const canNext = (step === 1 && name.trim().length >= 2) || (step === 2 && qty > 0 && expiry && days >= 0) || (step === 3 && priceNum > 0 && !promoTooHigh);
 
   const onPhoto = async (e) => {
     const f = e.target.files?.[0];
@@ -199,15 +202,16 @@ export default function QuickPublish({ kind, onBack, onDone }) {
                 <span className="text-sm text-tinta-suave">Este producto no tiene precio público. Usa tu precio de lista.</span>
               )}
             </div>
-            {disc.pct > 0 && (
+            {days !== null && days <= 7 && (
               <div className="flex flex-col gap-3 rounded-[20px] border-[1.5px] border-cielo bg-white p-4">
-                <span className="flex items-center gap-2 font-semibold"><Percent className="h-5 w-5 text-cielo" /> Promoción sugerida: {disc.pct}% menos</span>
-                <span className="text-sm text-tinta-suave">Porque {disc.why}. Así lo vendes antes de que se pierda.</span>
-                <label className="flex cursor-pointer items-center justify-between gap-3">
-                  <span className="text-[15px]">Publicar con la promoción</span>
-                  <input type="checkbox" checked={usePromo} onChange={() => setUsePromo(!usePromo)} className="peer sr-only" />
-                  <span className="relative h-6 w-11 rounded-full bg-borde transition peer-checked:bg-cielo after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
-                </label>
+                <span className="flex items-center gap-2 font-semibold"><Percent className="h-5 w-5 text-cielo" /> ¿Quieres ponerle descuento? <span className="font-normal text-tinta-suave">(opcional)</span></span>
+                <span className="text-sm text-tinta-suave">Sugerencia: considera un descuento, para tener mayor publicidad.</span>
+                <div className="flex items-center rounded-2xl border-[1.5px] border-borde px-4 focus-within:border-cielo">
+                  <span className="font-display text-2xl font-bold text-tinta-suave">$</span>
+                  <input type="number" inputMode="numeric" value={promoText} onChange={(e) => setPromoText(e.target.value)} placeholder="Precio con descuento" className="w-full py-3 pl-2 font-display text-2xl font-bold outline-none" />
+                </div>
+                {promoPct > 0 && <span className="text-sm font-semibold text-cielo">Bajaste {promoPct}%: se verá a {money(promoPrice)}</span>}
+                {promoTooHigh && <span className="text-sm font-semibold text-red-700">El precio con descuento debe ser menor al precio normal.</span>}
               </div>
             )}
             <div className="flex flex-col gap-2">
@@ -215,7 +219,7 @@ export default function QuickPublish({ kind, onBack, onDone }) {
               <div className="flex gap-4 rounded-[20px] border border-borde bg-white p-4">
                 {img && <img src={img} alt="" className="h-24 w-24 flex-none rounded-2xl object-cover" />}
                 <span className="flex flex-col gap-1">
-                  {promoPrice && <span className="self-start rounded-full bg-sol px-2.5 py-0.5 text-xs font-bold text-sol-tinta">-{disc.pct}%</span>}
+                  {promoPrice && <span className="self-start rounded-full bg-sol px-2.5 py-0.5 text-xs font-bold text-sol-tinta">-{promoPct}%</span>}
                   <span className="font-semibold">{name}</span>
                   <span className="text-sm text-tinta-suave">{qtyText(qty, unit)} disponibles · {days === 0 ? 'vence hoy' : days === 1 ? 'vence mañana' : `vence en ${days} días`}</span>
                   <span className="flex items-baseline gap-2">

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { apiFetch } from '../../api';
-import { money } from './sellerData';
+import { money, daysUntil } from './sellerData';
 
 const iso = (d) => String(d).slice(0, 10);
 
@@ -13,6 +13,9 @@ export default function EditProductModal({ product, onClose, onSaved }) {
   const [expiry, setExpiry] = useState(iso(product.fecha_vencimiento));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const d = daysUntil(iso(product.fecha_vencimiento));
+  const showHint = d <= 7;
 
   const today = new Date().toISOString().slice(0, 10);
   const pct = Number(price) > 0 && Number(promo) > 0 && Number(promo) < Number(price)
@@ -65,7 +68,8 @@ export default function EditProductModal({ product, onClose, onSaved }) {
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold text-tinta">Precio con descuento <span className="font-normal text-tinta-suave">(déjalo vacío si no hay promoción)</span></span>
           <input className={field} type="number" inputMode="numeric" min="1" value={promo} onChange={(e) => setPromo(e.target.value)} placeholder="Sin promoción" />
-          {pct > 0 && <span className="text-sm font-semibold text-cielo">{pct}% menos: se verá a {money(Number(promo))}</span>}
+          {pct > 0 && <span className="text-sm font-semibold text-cielo">Bajaste {pct}%: se verá a {money(Number(promo))}</span>}
+          {!promo && showHint && <span className="text-sm text-tinta-suave">Sugerencia: considera un descuento, para tener mayor publicidad.</span>}
         </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1.5">

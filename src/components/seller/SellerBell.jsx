@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Bell, AlertTriangle, Percent, Clock } from 'lucide-react';
 import useSellerProducts from './useSellerProducts';
-import { suggestDiscount, money, roundPrice } from './sellerData';
+import { money } from './sellerData';
 
 const seenKey = (userId) => `sadya_seen_alerts_${userId}`;
 
@@ -12,7 +12,7 @@ function readSeen(userId) {
 }
 
 // Arma la lista de avisos a partir de los productos del vendedor
-export function buildAlerts(products) {
+function buildAlerts(products) {
   const alerts = [];
   products.filter((p) => p.active).forEach((p) => {
     if (p.days < 0) {
@@ -22,18 +22,17 @@ export function buildAlerts(products) {
         text: 'Ya no se puede vender. Dónalo o descártalo en Mis productos.',
       });
     } else if (p.days <= 3 && !p.promo) {
-      const d = suggestDiscount(p.days);
       const when = p.days === 0 ? 'vence hoy' : p.days === 1 ? 'vence mañana' : `vence en ${p.days} días`;
       alerts.push({
         id: `${p.id}-porvencer-${p.days}`, icon: Clock, tone: p.days <= 1 ? 'red' : 'amber', order: 1 + p.days,
         title: `${p.n} ${when}`,
-        text: `Bájalo ${d.pct}%: quedaría en ${money(roundPrice(p.price * (1 - d.pct / 100)))} por ${p.u}.`,
+        text: 'Considera ponerlo en promoción.',
       });
     } else if (p.days <= 3 && p.promo) {
       alerts.push({
         id: `${p.id}-promo-${p.days}`, icon: Percent, tone: 'blue', order: 10 + p.days,
         title: `${p.n} está en promoción`,
-        text: `Va a ${money(p.promo)} y ${p.days === 0 ? 'vence hoy' : `vence en ${p.days} día${p.days === 1 ? '' : 's'}`}. Mira si quieres bajarlo más.`,
+        text: `Va a ${money(p.promo)} y ${p.days === 0 ? 'vence hoy' : `vence en ${p.days} día${p.days === 1 ? '' : 's'}`}. Si quieres, ajusta el descuento.`,
       });
     }
   });
