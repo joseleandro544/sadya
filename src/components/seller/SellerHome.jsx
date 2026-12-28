@@ -41,6 +41,37 @@ function Card({ title, icon: Icon, children, right, id }) {
   );
 }
 
+// Avisos por correo: el vendedor escribe su correo y los activa.
+function EmailAlerts({ user }) {
+  const [email, setEmail] = useState(user?.email || '');
+  const [on, setOn] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const valid = /^\S+@\S+\.\S+$/.test(email.trim());
+  return (
+    <div className="flex flex-col gap-3 border-t border-borde pt-4">
+      <label className="flex cursor-pointer items-center justify-between gap-3">
+        <span className="flex flex-col">
+          <span className="font-semibold text-tinta">Avisos por correo</span>
+          <span className="text-sm text-tinta-suave">Un correo cada mañana si tienes productos que vencen en 3 días o menos.</span>
+        </span>
+        <input type="checkbox" checked={on} onChange={() => { setOn(!on); setSaved(false); }} className="peer sr-only" />
+        <span className="relative h-6 w-11 flex-none rounded-full bg-borde transition peer-checked:bg-cielo after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
+      </label>
+      {on && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-tinta">¿A qué correo te escribimos?</span>
+          <div className="flex flex-wrap gap-2">
+            <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setSaved(false); }} placeholder="tucorreo@ejemplo.com" className="min-w-0 flex-1 rounded-2xl border-[1.5px] border-borde px-4 py-2.5 outline-none focus:border-cielo" />
+            <button type="button" disabled={!valid} onClick={() => setSaved(true)} className="cursor-pointer rounded-full bg-cielo px-5 py-2.5 text-sm font-semibold text-white hover:bg-cielo-noche disabled:opacity-40">Guardar</button>
+          </div>
+          {saved && <span className="flex items-center gap-1.5 text-sm font-semibold text-cielo"><Check className="h-4 w-4" /> Listo. Te escribiremos a {email.trim()}.</span>}
+          <button type="button" disabled={!valid} className="self-start cursor-pointer text-sm font-semibold text-cielo hover:underline disabled:opacity-40">Enviarme un correo de prueba</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SellerHome({ user, kind, onNavigate }) {
   const copy = COPY[kind];
   const data = DEMO[kind]; // solo las ventas siguen siendo de ejemplo (aún no hay pedidos)
@@ -196,10 +227,7 @@ export default function SellerHome({ user, kind, onNavigate }) {
                 ))}
               </ul>
             )}
-            <div className="flex flex-col gap-1.5 border-t border-borde pt-3">
-              <span className="text-sm font-semibold text-tinta">Avisos por WhatsApp y correo</span>
-              <span className="text-sm text-tinta-suave">Muy pronto te avisaremos 3 días antes, 1 día antes y el mismo día. Por ahora los avisos aparecen aquí cada vez que entras.</span>
-            </div>
+            <EmailAlerts user={user} />
           </Card>
         </div>
 
