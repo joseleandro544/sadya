@@ -389,6 +389,7 @@ export default function Navbar({
                         📦 Mis Productos
                       </button>
                     )}
+                    {!isSeller && (
                     <button 
                       onClick={() => {
                         setIsUserDropdownOpen(false);
@@ -398,6 +399,7 @@ export default function Navbar({
                     >
                       Mis Pedidos
                     </button>
+                    )}
                     <button 
                       onClick={() => {
                         setIsUserDropdownOpen(false);
@@ -685,6 +687,7 @@ export default function Navbar({
                         <span>📦 Mis Productos</span>
                       </button>
                     )}
+                    {!isSeller && (
                     <button 
                       onClick={() => {
                         setIsMobileMenuOpen(false);
@@ -695,7 +698,9 @@ export default function Navbar({
                       <ShoppingBag className="h-5 w-5 text-slate-400" />
                       <span>Mis Pedidos</span>
                     </button>
+                    )}
 
+                    {!isSeller && (
                     <button 
                       onClick={() => {
                         setIsMobileMenuOpen(false);
@@ -706,6 +711,7 @@ export default function Navbar({
                       <Leaf className="h-5 w-5 text-green-500" />
                       <span>Mi Impacto</span>
                     </button>
+                    )}
                   </>
                 ) : (
                   <>
