@@ -2,7 +2,7 @@ import { useState } from 'react';
 import SellerBell from './seller/SellerBell';
 import { 
   Menu, MapPin, Search, Bell, User, ShoppingCart, X, Check,
-  Home, Grid, ShoppingBag, Leaf, Handshake, HelpCircle, LogOut, ChevronDown, ChevronUp,
+  Home, Grid, ShoppingBag, Handshake, HelpCircle, LogOut, ChevronDown, ChevronUp,
   LogIn, UserPlus, Settings
 } from 'lucide-react';
 import glowingStar from '../assets/categorias/Glowing star.svg';
@@ -389,17 +389,6 @@ export default function Navbar({
                         📦 Mis Productos
                       </button>
                     )}
-                    {!isSeller && (
-                    <button 
-                      onClick={() => {
-                        setIsUserDropdownOpen(false);
-                        alert("Historial de mis pedidos de rescate.");
-                      }}
-                      className="w-full text-left rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50/70 hover:text-blue-600 transition-all duration-200 cursor-pointer"
-                    >
-                      Mis Pedidos
-                    </button>
-                    )}
                     <button 
                       onClick={() => {
                         setIsUserDropdownOpen(false);
@@ -687,31 +676,7 @@ export default function Navbar({
                         <span>📦 Mis Productos</span>
                       </button>
                     )}
-                    {!isSeller && (
-                    <button 
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        alert("Sección de Mis Pedidos simulada.");
-                      }}
-                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all duration-200 cursor-pointer"
-                    >
-                      <ShoppingBag className="h-5 w-5 text-slate-400" />
-                      <span>Mis Pedidos</span>
-                    </button>
-                    )}
 
-                    {!isSeller && (
-                    <button 
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        alert("Mi Impacto Ecológico en SADYA.");
-                      }}
-                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all duration-200 cursor-pointer"
-                    >
-                      <Leaf className="h-5 w-5 text-green-500" />
-                      <span>Mi Impacto</span>
-                    </button>
-                    )}
                   </>
                 ) : (
                   <>
