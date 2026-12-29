@@ -35,7 +35,7 @@ export function buildExpiryEmail({ nombre, items, siteUrl = 'https://sadya.co' }
     <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #DCE4EE;">
       <tr><td style="background:#1B5FAA;padding:22px 28px;color:#ffffff;">
         <span style="font-size:22px;font-weight:bold;letter-spacing:1px;">SADYA</span><br>
-        <span style="font-size:14px;opacity:.9;">Bajo el mismo cielo, nadie sin comida</span>
+        <span style="font-size:14px;opacity:.9;">Vende tus productos próximos a vencer</span>
       </td></tr>
       <tr><td style="padding:28px;">
         <h1 style="margin:0 0 8px;font-size:22px;color:#0E3F7A;">Hola, ${esc(nombre)}</h1>

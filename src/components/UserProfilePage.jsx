@@ -420,7 +420,7 @@ export default function UserProfilePage({ user, onBack, onProfileUpdate }) {
               </p>
               <button 
                 type="button"
-                onClick={() => alert('Soporte SADYA: soporte@sadya.org')}
+                onClick={() => alert('Soporte SADYA: sadya@sadya.co')}
                 className="mt-4 text-xs font-black text-white hover:text-blue-300 transition-colors duration-150 flex items-center gap-1"
               >
                 <span>Contactar a Soporte</span>
